@@ -8,13 +8,15 @@
 		return null;
 	};
 
-	fanstatic.assign({
+	const _fanstatic = fanstatic;
+
+	_fanstatic.assign({
 		local_area_id: 'fanstatic-area',
 		log_process: false,
 	})
 
-	Object.assign(fanstatic._commands, {
-		'insert': async function(fanstatic, target, args) {
+	Object.entries({
+		'fanstatic.appendTemplate': async function(target, args) {
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
 
@@ -26,9 +28,9 @@
 				data: data,
 			}, args?.templateOptions || {});
 			
-			await fanstatic.insert(target, template, templateOptions);
+			await _fanstatic.appendTemplate(target, template, templateOptions);
 		},
-		'replace': async function(fanstatic, target, args) {
+		'fanstatic.replaceTemplate': async function(target, args) {
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
 
@@ -40,94 +42,88 @@
 				data: data,
 			}, args?.templateOptions || {});
 
-			await fanstatic.replace(target, template, templateOptions);
+			await _fanstatic.replaceTemplate(target, template, templateOptions);
 		},
-		'replace-model': async function(fanstatic, target, args) {
+		'fanstatic.replaceModel': async function(target, args) {
 			var dataElement = target.querySelector('script[type="text/json"]') || target.querySelector('script[type="text/yaml"]');
 			var data = args?.data || _parseData(dataElement.innerHTML, dataElement.getAttribute('type'))
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
 
-			await fanstatic.replace(target, template, { model: data, data: data });
+			await _fanstatic.replaceTemplate(target, template, { model: data, data: data });
 		},
-		'insert-model': async function(fanstatic, target, args) {
+		'fanstatic.appendModel': async function(target, args) {
 			var dataElement = target.querySelector('script[type="text/json"]') || target.querySelector('script[type="text/yaml"]');
 			var data = args?.data || _parseData(dataElement.innerHTML, dataElement.getAttribute('type'))
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
 
-			await fanstatic.insert(target, template, { model: data, data: data});
+			await _fanstatic.appendTemplate(target, template, { model: data, data: data});
 		},
-		'replace-yaml': async function(fanstatic, target, args) {
+		'fanstatic.replaceYaml': async function(target, args) {
 			var data = jsyaml.load(target.querySelector('script[type="text/yaml"]').innerHTML)
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
-			await fanstatic.replace(target, template, { model: data, data: data });
+			await _fanstatic.replaceTemplate(target, template, { model: data, data: data });
 		},
-		'insert-yaml': async function(fanstatic, target, args) {
+		'fanstatic.appendYaml': async function(target, args) {
 			var data = jsyaml.load(target.querySelector('script[type="text/yaml"]').innerHTML)
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
-			await fanstatic.replace(target, template, { model: data, data: data });
+			await _fanstatic.replaceTemplate(target, template, { model: data, data: data });
 		},
-		'insert-markdown': async function(fanstatic, target, args) {
+		'fanstatic.appendMarkdown': async function(target, args) {
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
-			await fanstatic.insert(target, template, { renderer: 'markdown' });
+			await _fanstatic.appendTemplate(target, template, { renderer: 'markdown' });
 		},
+	}).forEach(([command, fn]) => {
+		_fanstatic.command.registerCommand(command, fn);
 	});
 
-	Object.assign(fanstatic._commandAttributes, {
-		// 'data-run': async function(fanstatic, target, query) {
-		// 	await fanstatic.run(target, query)
-		// },
-		'data-fanstatic': async function(fanstatic, target) {
-			if ('TEMPLATE' == target.tagName) {
-				await fanstatic.runCommand('replace', target, {
-					template: target,
-				});
-			}
-		},
-		'data-template': async function(fanstatic, target, query) {
+	Object.entries({
+		'data-template': async function(target, query) {
 			let command = query;
-			await fanstatic.runCommand(command, target)
+			await fanstatic.command.runCommand(command, target)
 		},
-		'data-template-insert': async function(fanstatic, target, query) {
-			await fanstatic.runCommand('insert', target, {
+		'data-template-append': async function(target, query) {
+			await fanstatic.command.runCommand('append', target, {
 				template: query, // default selector sudah tercover di command // || target.querySelector('template')
 				templateOptions: fanstatic.elementStorage.get(target, 'templateOptions') || null,
 			})
 		},
-		'data-template-replace': async function(fanstatic, target, query) {
-			await fanstatic.runCommand('replace', target, {
+		'data-template-replace': async function(target, query) {
+			await fanstatic.command.runCommand('replace', target, {
 				template: query, // default selector sudah tercover di command //|| target.querySelector('template')
 				templateOptions: fanstatic.elementStorage.get(target, 'templateOptions') || null,
 			})
 		},
-		'data-template-insert-model': async function(fanstatic, target, query) {
-			await fanstatic.runCommand('insert-model', target, {
+		'data-template-append-model': async function(target, query) {
+			await fanstatic.command.runCommand('append-model', target, {
 				template: query, // default selector sudah tercover di command // || target.querySelector('template'),
 				data: fanstatic.elementStorage.get(target, 'templateOptions').model || null,
 			})
 		},
-		'data-template-replace-model': async function(fanstatic, target, query) {
-			await fanstatic.runCommand('replace-model', target, {
+		'data-template-replace-model': async function(target, query) {
+			await fanstatic.command.runCommand('replace-model', target, {
 				template: query, // default selector sudah tercover di command // || target.querySelector('template'),
 				data:  fanstatic.elementStorage.get(target, 'templateOptions').model || null,
 			})
 		},
-		'data-template-insert-markdown': async function(fanstatic, target, query) {
-			await fanstatic.runCommand('insert-markdown', target, {
+		'data-template-append-markdown': async function(target, query) {
+			await fanstatic.command.runCommand('append-markdown', target, {
 				template: query // default selector sudah tercover di command // || target.querySelector('template')
 			})
 		},
+	}).forEach(([attribute, fn]) => {
+		_fanstatic.command.registerAttribute(attribute, fn);
 	});
 
-	Object.assign(fanstatic, {
-		TEMPLATE_OPTMODE: {
-			full: 0,
-			model: 1,
-			data: 2,
+	Object.assign(_fanstatic, {
+		TEMPLATE_OPTION_MODE: {
+			FULL: 0,
+			MODEL: 1,
+			DATA: 2,
 		},
 
 		ELEMENT_STORAGE_KEYS: {
@@ -145,7 +141,7 @@
 			let tpl = this._getTemplateElement(urlRel)
 			
 			if (!tpl) {
-				const templateCustomerMap = fanstatic._templateCustomerMap;
+				const templateCustomerMap = _fanstatic._templateCustomerMap;
 
 				return new Promise(async(resolve, reject) => {
 					window.addEventListener('fanstatic.template_loaded:' + urlRel, () => {
@@ -325,7 +321,8 @@
 			}
 
 			/* run commands */
-			await this.searchOnLoadAndRun(roof)
+			// await this.searchOnLoadAndRun(roof)
+			this.command.processAttributes(roof);
 
 			/* apply template classfix, on load not affected by FOUC */
 			if (scriptOpt.classfix) this.applyClassfix(roof, scriptOpt.classfix, url);
@@ -377,12 +374,14 @@
 
 			if (document.body.contains(roof)) {
 				/* run commands */
-				await this.searchOnPlaceAndRun(roof)
+				// await this.searchOnPlaceAndRun(roof)
+				this.command.processAttributes(roof, '-onplace');
 
 				if (this.settings.log_process) console.log('🎬 placed:', part.url)
 
 				/* apply global classfix before onplace method called */
-				this.applyClassfixes(roof, url);
+				/* update 2026-12-02 Global classfixes removed in favor of local classfix */
+				// this.applyClassfixes(roof, url);
 
 				/* execute onplace queue, this allow override global classfix when necessary */
 				if (this._onplaceQueue.length > 0) {
@@ -410,12 +409,12 @@
 
 		/* commands */
 
-		searchOnLoadAndRun: async function(roof) {
-			return this.processCommandAttributes(roof);
-		},
+		// searchOnLoadAndRun: async function(roof) {
+		// 	return this.command.processAttributes(roof);
+		// },
 
-		searchOnPlaceAndRun: async function(roof) {
-			return this.processCommandAttributes(roof, '-onplace');
+		// searchOnPlaceAndRun: async function(roof) {
+		// 	return this.command.processAttributes(roof, '-onplace');
 
 			// let count = 0;
 			// let targets;
@@ -446,7 +445,7 @@
 			// }
 
 			// if (this.settings.log_process) console.log('searchOnPlaceAndRun:', count)
-		},
+		// },
 
 		/* Insert */
 
@@ -477,36 +476,42 @@
 			fanArea.appendChild(tpl);
 		},
 
-		append: function(target, url, opt, optMode = 0){
+		applyTemplate: function(target, url, opt, optMode = 0){
+			return this._insertTemplate(target, url, opt, optMode, 'replaceChildren')
+		},
+		
+		appendTemplate: function(target, url, opt, optMode = 0){
 			return this._insertTemplate(target, url, opt, optMode, 'append')
 		},
 		
-		prepend: function(target, url, opt, optMode = 0){
+		prependTemplate: function(target, url, opt, optMode = 0){
 			return this._insertTemplate(target, url, opt, optMode, 'prepend')
 		},
 
-		insert: function(target, url, opt, optMode = 0){
-			return this._insertTemplate(target, url, opt, optMode, 'replaceChildren')
-		},
-
-		before: function(target, url, opt, optMode = 0){
+		beforeTemplate: function(target, url, opt, optMode = 0){
 			return this._insertTemplate(target, url, opt, optMode, 'before')
 		},
 
-		after: function(target, url, opt, optMode = 0){
+		afterTemplate: function(target, url, opt, optMode = 0){
 			return this._insertTemplate(target, url, opt, optMode, 'after')
 		},
 
-		replace: function(target, url, opt, optMode = 0){
+		// insert: function(target, url, opt, optMode = 0){
+		// 	// return this._insertTemplate(target, url, opt, optMode, 'replaceChildren')
+		// 	return this.apply(target, url, opt, optMode);
+		// },
+
+		replaceTemplate: function(target, url, opt, optMode = 0){
 			return this._insertTemplate(target, url, opt, optMode, 'replaceElement')
 		},
 
-		appendTemplate: function(...args){ return this.append(...args); },
-		prependTemplate: function(...args){ return this.prepend(...args); },
-		beforeTemplate: function(...args){ return this.before(...args); },
-		afterTemplate: function(...args){ return this.after(...args); },
-		insertTemplate: function(...args){ return this.insert(...args); },
-		replaceTemplate: function(...args){ return this.replace(...args); },
+		// appendTemplate: function(...args){ return this.append(...args); },
+		// prependTemplate: function(...args){ return this.prepend(...args); },
+		// beforeTemplate: function(...args){ return this.before(...args); },
+		// afterTemplate: function(...args){ return this.after(...args); },
+		// // insertTemplate: function(...args){ return this.apply(...args); },
+		// applyTemplate: function(...args){ return this.apply(...args); },
+		// replaceTemplate: function(...args){ return this.replace(...args); },
 
 		Template: function(url, opt, optMode = 0) {
 			this.url = url;
@@ -514,41 +519,70 @@
 			this.optMode = optMode;
 
 			this.assignData = function(assignment) {
-				if (fanstatic.TEMPLATE_OPTMODE.data == this.optMode) {
+				if (_fanstatic.TEMPLATE_OPTION_MODE.DATA == this.optMode) {
 					Object.assign(this.options, assignment);
 				}
-				if (fanstatic.TEMPLATE_OPTMODE.full == this.optMode) {
+				if (_fanstatic.TEMPLATE_OPTION_MODE.FULL == this.optMode) {
 					this.options.data = Object.assign(this.options.data || {}, assignment);
 				}
 			};
+
+			this.apply = async function(target) {
+				return _fanstatic.applyTemplate(target, this.url, this.options, this.optMode);
+			}
+
+			this.append = async function(target) {
+				return _fanstatic.appendTemplate(target, this.url, this.options, this.optMode);
+			}
+
+			this.prepend = async function(target) {
+				return _fanstatic.prependTemplate(target, this.url, this.options, this.optMode);
+			}
+
+			this.before = async function(target) {
+				return _fanstatic.beforeTemplate(target, this.url, this.options, this.optMode);
+			}
+
+			this.after = async function(target) {
+				return _fanstatic.afterTemplate(target, this.url, this.options, this.optMode);
+			}
+
+			this.replace = async function(target) {
+				return _fanstatic.replaceTemplate(target, this.url, this.options, this.optMode);
+			}
 		},
 
 		/* PART */
 
-		getPartControllers: function(elements) {
-			return Array.from(elements).map(elem => fanstatic.elementStorage.get(elem, fanstatic.ELEMENT_STORAGE_KEYS.PART_CONTROLLER));
-		},
-
 		_insertPart: async function(el, frame, opt = {}, optMode, insertFn) {
+			insertFn = insertFn + 'Template';
+
 			return new Promise(async function (resolve) {
-				const c = await fanstatic[insertFn](el, fanstatic.resolvePartPath(frame), opt, optMode);
-				if (c.root) fanstatic.elementStorage.set(c.root, fanstatic.ELEMENT_STORAGE_KEYS.PART_CONTROLLER, c);
+				const c = await fanstatic[insertFn](el, _fanstatic.resolvePartUrl(frame), opt, optMode);
+				if (c.root) _fanstatic.elementStorage.set(c.root, _fanstatic.ELEMENT_STORAGE_KEYS.PART_CONTROLLER, c);
 				resolve(c);
 			});
 		},
 
-		resolveFrame: function(path) {
-			const parts = path.split('/').reverse();
+		getPartControllers: function(elements) {
+			return Array.from(elements).map(elem => _fanstatic.elementStorage.get(elem, _fanstatic.ELEMENT_STORAGE_KEYS.PART_CONTROLLER));
+		},
+
+		resolvePartFrame: function(url) {
+			const parts = url.split('/').reverse();
 
 			return parts[1] + '.' + parts[0].substring(0, parts[0].lastIndexOf('.'));
 		},
-		resolvePartPath: function(frame) {
-			const baseUrl = frame.match(/^.+?:\/\//i) ? frame : fanstatic.settings.base_url + fanstatic.settings.version;
+		resolvePartUrl: function(frame) {
+			const baseUrl = frame.match(/^.+?:\/\//i) 
+				? frame 
+				: _fanstatic.settings.base_url + _fanstatic.settings.version + '/part-frames/'+frame.replace('.','/')+'.htm';
 			
-			return baseUrl + '/part-frames/'+frame.replace('.','/')+'.htm'
+			return baseUrl;
 		},
-		insertPart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'insert');
+
+		applyPart: async function(el, frame, opt, optMode = 2) {
+			return this._insertPart(el, frame, opt, optMode, 'apply');
 		},
 		replacePart: async function(el, frame, opt, optMode = 2) {
 			return this._insertPart(el, frame, opt, optMode, 'replace');
@@ -571,7 +605,7 @@
 			this.options = opt || {};
 			this.optMode = optMode;
 			this.getData = function() {
-				if (fanstatic.TEMPLATE_OPTMODE.full == this.optMode) {
+				if (_fanstatic.TEMPLATE_OPTION_MODE.FULL == this.optMode) {
 					if (!this.options.data) this.options.data = {};
 					return this.options.data;
 				}
@@ -583,13 +617,37 @@
 				data.$scope = data.$scope || scope;
 			};
 			this.assignData = function(assignment) {
-				if (fanstatic.TEMPLATE_OPTMODE.data == this.optMode) {
+				if (_fanstatic.TEMPLATE_OPTION_MODE.DATA == this.optMode) {
 					Object.assign(this.options, assignment);
 				}
-				if (fanstatic.TEMPLATE_OPTMODE.full == this.optMode) {
+				if (_fanstatic.TEMPLATE_OPTION_MODE.FULL == this.optMode) {
 					this.options.data = Object.assign(this.options.data || {}, assignment);
 				}
 			};
+
+			this.apply = async function(target) {
+				return _fanstatic.applyPart(target, this.frame, this.options, this.optMode);
+			}
+
+			this.append = async function(target) {
+				return _fanstatic.appendPart(target, this.frame, this.options, this.optMode);
+			}
+
+			this.prepend = async function(target) {
+				return _fanstatic.prependPart(target, this.frame, this.options, this.optMode);
+			}
+
+			this.before = async function(target) {
+				return _fanstatic.beforePart(target, this.frame, this.options, this.optMode);
+			}
+
+			this.after = async function(target) {
+				return _fanstatic.afterPart(target, this.frame, this.options, this.optMode);
+			}
+
+			this.replace = async function(target) {
+				return _fanstatic.replacePart(target, this.frame, this.options, this.optMode);
+			}
 		},
 
 		PartController: function(root) {
@@ -612,7 +670,11 @@
 			
 			this.select = function(name) { return root ? root.querySelector(`[data-pt="${name}"]`) : null; };
 			this.selectAll = function(name) { return root ? root.querySelectorAll(`[data-pt="${name}"]`) : []; };
-			this.changeRoot = function(newRoot) { return root = newRoot };
+			this.changeRoot = function(newRoot) {
+				_fanstatic.elementStorage.set(newRoot, _fanstatic.ELEMENT_STORAGE_KEYS.PART_CONTROLLER, this);
+
+				return root = newRoot 
+			};
 		},
 
 		isTemplate: function(obj) {
@@ -620,50 +682,68 @@
 		},
 
 		instanceOfTemplate: function(obj) {
-			return (obj instanceof fanstatic.Template);
+			return (obj instanceof _fanstatic.Template);
 		},
 
 		instanceOfPart: function(obj) {
-			return (obj instanceof fanstatic.Part)
+			return (obj instanceof _fanstatic.Part)
 		},
 
-		applyTemplate: async function(target, obj, insertFn) {
-			if (fanstatic.instanceOfPart(obj)) {
-				insertFn = (insertFn || 'append') + 'Part';
-				return fanstatic[insertFn](target, obj.frame, obj.options, obj.optMode);
-			}
-			else if (fanstatic.instanceOfTemplate(obj)) {
-				insertFn = (insertFn || 'append') + 'Template';
-				return fanstatic[insertFn](target, obj.url, obj.options, obj.optMode);
-			}
-
-			return false;
-		},
-
-		/* Don't implemented array here, use one of the cluster frame and base.jhtm frame to mix */
-		applyContent: function(target, content, scope = null, insertFn = 'append') {	
-			if (fanstatic.isTemplate(content)){
-				if (scope && fanstatic.instanceOfPart(content)) {
-					content.setScope(scope);
-				}
-
-				return fanstatic.applyTemplate(target, content, insertFn);
-			} else {
-				const tmp = document.createElement('div');
-				tmp.innerHTML = fanstatic.renderJhtm ? fanstatic.renderJhtm(content) : content;
-
-				if (insertFn === 'replace') {
-					target['after'](...tmp.childNodes);
-					target.remove();
+		_insertContent: async function(target, content, fnInsert = 'append') 
+		{
+			if (_fanstatic.isTemplate(content)){
+				if (_fanstatic.instanceOfPart(content)) {
+					return content[fnInsert](target, content.frame, content.options, content.optMode);
 				}
 				else {
-					target[insertFn](...tmp.childNodes)
+					return content[fnInsert](target, content.url, content.options, content.optMode);
+				}
+			} 
+			else if (typeof content === 'string') {
+				if (fnInsert == 'apply') target.textContent = content;
+				if (fnInsert == 'append' || fnInsert == 'after') target.textContent += content;
+				if (fnInsert == 'prepend' || fnInsert == 'before') target.textContent = content + target.textContent;
+
+				return null;
+			}
+			else if (Array.isArray(content)) {
+				const result = [];
+
+				for (let content2 of content) {
+					result.push(await this._insertContent(target, content2, 'append'));
 				}
 
-				tmp.remove();
-
-				return new Promise(rs => rs(null));
+				return result;
 			}
+			else {
+				fanstatic[fnInsert + 'Html'](target, _fanstatic.renderJhtm(content));
+
+				return null;
+			}
+		},
+		
+		applyContent: async function(target, content) {	
+			return this._insertContent(target, content, 'apply');
+		},
+
+		appendContent: function(target, content) {
+			return this._insertContent(target, content, 'append');
+		},
+
+		prependContent: function(target, content) {
+			return this._insertContent(target, content, 'prepend');
+		},
+
+		beforeContent: function(target, content) {
+			return this._insertContent(target, content, 'before');
+		},
+
+		afterContent: function(target, content) {
+			return this._insertContent(target, content, 'after');
+		},
+		
+		replaceContent: function(target, content) {
+			return this._insertContent(target, content, 'replace');
 		},
 
 		removeLocalizedTemplates: function() {

@@ -1,7 +1,50 @@
 {
+	const _fanstatic = fanstatic;
 	const _elementStorage = new WeakMap();
 
-	Object.assign(fanstatic, {
+	Object.assign(_fanstatic, {
+
+		/* Element Storage */
+
+		elementStorage: {
+			_loadStore: function(target) {
+				if ('string' == typeof(target)) {
+					target = document.querySelector(target);
+				}
+				
+				if (_elementStorage.has(target)) {
+					return _elementStorage.get(target);
+				}
+				else {
+					const store = {};
+					_elementStorage.set(target, store);
+
+					return store;
+				}
+			},
+
+			set: function(target, key, val) {
+				const store = this._loadStore(target);
+				store[key] = val;
+			},
+
+			get: function(target, key) {
+				const store = this._loadStore(target);
+
+				return store[key];
+			},
+
+			unset: function(target, key) {
+				const store = this._loadStore(target);
+
+				delete store[key];
+			},
+
+			delete: function(target) {
+				_elementStorage.delete(target);
+			}
+		},
+
 		/* general functions */
 		
 		copyValue: function(inputElem) {
@@ -9,16 +52,7 @@
 			document.execCommand('copy');
 		},
 
-		getFirstElement: function(elementOrFragment) {
-			return elementOrFragment.firstChild ? elementOrFragment.querySelector('*:not(:has(*))') : elementOrFragment;
-		},
-
-		detachElement: function(roof, elemOrSelector, prop = null) {
-			elem = typeof(elemOrSelector) == 'string' ? roof.querySelector(elemOrSelector) : elemOrSelector;
-			elem.remove();
-
-			return prop ? elem[prop] : elem;
-		},
+		/* Html Handling */
 
 		parseHTML: function (html, extractFirstElement = false) {
 			if (typeof html == 'string') {
@@ -31,48 +65,48 @@
 			return html; // not parsed
 		},
 
-		/* adjacent html */
-
-		insertHtml: function(el, html) { 
+		applyHtml: function(el, html) { 
 			el.replaceChildren();
 			el.insertAdjacentHTML('beforeend', html);
 		},
+		prependHtml: function(el, html) { el.insertAdjacentHTML('afterbegin', html); },
+		appendHtml: function(el, html) { el.insertAdjacentHTML('beforeend', html); },
+		
+		beforeHtml: function(el, html) { el.insertAdjacentHTML('beforebegin', html); },
+		afterHtml: function(el, html) { el.insertAdjacentHTML('afterend', html); },
+
 		replaceHtml: function(el, html) { 
 			el.insertAdjacentHTML('afterend', html);
 			el.remove();
 		},
-		beforeHtml: function(el, html) { el.insertAdjacentHTML('beforebegin', html); },
-		prependHtml: function(el, html) { el.insertAdjacentHTML('afterbegin', html); },
-		appendHtml: function(el, html) { el.insertAdjacentHTML('beforeend', html); },
-		afterHtml: function(el, html) { el.insertAdjacentHTML('afterend', html); },
 
-		/* classfix */
+		/* Classfix */
 
-		_classfixes: {
-			general: {}
-		},
+		// _classfixes: {
+		// 	general: {}
+		// },
 
-		assignClassfix: function(obj, name="general") {
-			Object.assign(this._classfixes[name], obj);
-		},
+		// assignClassfix: function(obj, name="general") {
+		// 	Object.assign(this._classfixes[name], obj);
+		// },
 
-		setClassfix: function(name, obj) {
-			this._classfixes[name] = obj;
-		},
+		// setClassfix: function(name, obj) {
+		// 	this._classfixes[name] = obj;
+		// },
 
-		getClassfix: function(name="general") {
-			return this._classfixes[name];
-		},
+		// getClassfix: function(name="general") {
+		// 	return this._classfixes[name];
+		// },
 
-		removeClassfix: function(name) {
-			delete this._classfixes[name];
-		},
+		// removeClassfix: function(name) {
+		// 	delete this._classfixes[name];
+		// },
 
-		applyClassfixes: function(roof, label) {
-			Object.entries(this._classfixes).forEach(([k,o]) => {
-				this.applyClassfix(roof, o, `(${k}) ` + label);
-			});
-		},
+		// applyClassfixes: function(roof, label) {
+		// 	Object.entries(this._classfixes).forEach(([k,o]) => {
+		// 		this.applyClassfix(roof, o, `(${k}) ` + label);
+		// 	});
+		// },
 
 		applyClassfix: function(roof, source, label="") {
 			const elems = []
@@ -93,7 +127,7 @@
 					})
 				})
 
-				// 2025-11-04 Probably no need for classFixed, applyClassfix must be run once anywhere by template or global
+				// 2025-11-04 Probably no need for classFixed, applyClassfix must be run once either on template or global
 				// for (let elem of elems) {
 				// 	elem.dataset.classFixed = "1"
 				// }
@@ -107,7 +141,18 @@
 			}
 		},
 
-		/* adoption */
+		/* Elements Handling */
+
+		getFirstElement: function(elementOrFragment) {
+			return elementOrFragment.firstChild ? elementOrFragment.querySelector('*:not(:has(*))') : elementOrFragment;
+		},
+
+		detachElement: function(roof, elemOrSelector, prop = null) {
+			elem = typeof(elemOrSelector) == 'string' ? roof.querySelector(elemOrSelector) : elemOrSelector;
+			elem.remove();
+
+			return prop ? elem[prop] : elem;
+		},
 
 		replaceWithChildren: function(oldParent, wrapper = null) {
 			if (!wrapper) {
@@ -167,47 +212,6 @@
 			return tpl.content
 		},
 
-		/* element storage */
-
-		elementStorage: {
-			_loadStore: function(target) {
-				if ('string' == typeof(target)) {
-					target = document.querySelector(target);
-				}
-				
-				if (_elementStorage.has(target)) {
-					return _elementStorage.get(target);
-				}
-				else {
-					const store = {};
-					_elementStorage.set(target, store);
-
-					return store;
-				}
-			},
-
-			set: function(target, key, val) {
-				const store = this._loadStore(target);
-				store[key] = val;
-			},
-
-			get: function(target, key) {
-				const store = this._loadStore(target);
-
-				return store[key];
-			},
-
-			unset: function(target, key) {
-				const store = this._loadStore(target);
-
-				delete store[key];
-			},
-
-			delete: function(target) {
-				_elementStorage.delete(target);
-			}
-		},
-
 		/* sanitizer */
 
 		escapeHtml: function(text) {
@@ -264,7 +268,27 @@
 				.replace(/\\/g, '');
 		},
 
-		// case convention
+		/* Data Handling */
+
+		parseCsv(src, options = {}) {
+			return new Promise((resolve, reject) => {
+				Papa.parse(src, {
+				...options,
+				complete: results => {
+					// console.log(results);
+					resolve(results.data)
+				},
+				error: reject,
+				});
+			});
+		},
+
+		toYMD(date) {
+			const y = date.getFullYear();
+			const m = String(date.getMonth() + 1).padStart(2, '0');
+			const d = String(date.getDate()).padStart(2, '0');
+			return `${y}${m}${d}`;
+		},
 
 		toSnakeCase(s) {
 			return s
@@ -290,25 +314,7 @@
 				.toLowerCase();
 		},
 
-		parseCsv(src, options = {}) {
-			return new Promise((resolve, reject) => {
-				Papa.parse(src, {
-				...options,
-				complete: results => {
-					// console.log(results);
-					resolve(results.data)
-				},
-				error: reject,
-				});
-			});
-		},
-
-		toYMD(date) {
-			const y = date.getFullYear();
-			const m = String(date.getMonth() + 1).padStart(2, '0');
-			const d = String(date.getDate()).padStart(2, '0');
-			return `${y}${m}${d}`;
-		},
+		/* Viewport Handling */
 
 		scrollTo(selector, opt = {}) {
 			if (!selector) return;

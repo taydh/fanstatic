@@ -1,4 +1,6 @@
 {
+	const _fanstatic = fanstatic;
+
 	let _turnCount = 0;
 	let style = document.createElement('style');
 	
@@ -6,12 +8,12 @@
 	style.innerHTML = `*[data-visual-hidden] { visibility: hidden; }`;
 	document.head.appendChild(style);
 
-	fanstatic.registerCommand('viewport-enter-animate', function(fanstatic, elem) {
+	_fanstatic.command.registerCommand('viewport-enter-animate', function(elem) {
 		let animation = elem.dataset.visualAnimation;
 		let turn = 0;
 		
 		if (animation) {
-			fanstatic.visual.onEnterViewport(elem, function(){
+			_fanstatic.visual.onEnterViewport(elem, function(){
 				_turnCount++;
 				
 				let animate = function(){
@@ -28,8 +30,8 @@
 					elem.removeAttribute('data-visual-animation');
 				};
 				
-				if (fanstatic.visual.settings.turn_delay > 0) {
-					window.setTimeout(animate, (_turnCount - 1) * fanstatic.visual.settings.turn_delay);
+				if (_fanstatic.visual.settings.turn_delay > 0) {
+					window.setTimeout(animate, (_turnCount - 1) * _fanstatic.visual.settings.turn_delay);
 				}
 				else {
 					animate();
@@ -41,7 +43,7 @@
 		}
 	})
 	
-	fanstatic.visual = {
+	_fanstatic.visual = {
 		settings: {
 			turn_delay: 100,
 			log_render: false,
@@ -80,6 +82,6 @@
 	}
 	
 	window.dispatchEvent(new CustomEvent('fanstatic.visual.load', {
-		detail: fanstatic.visual
+		detail: _fanstatic.visual
 	}));
 }

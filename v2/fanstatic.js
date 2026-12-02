@@ -2,8 +2,13 @@
  * author: Taufan
  * email: contact@annexdesk.com
  * license: Apache-2.0
- * description: Collection of methods to fill the role of HTML templating.
- * purpose: help build web pages with static page approach.
+ * 
+ * purpose: Collection of methods to fill the role of HTML templating.
+ * description: fanstatic.js core library, solve issues related to dynamic assets loading and run:
+ * - Custom Trail to workaround on browser cache
+ * - Inserter to insert external assets
+ * - Fetches to load external data
+ * - Async Counter to manage asynchronous prosess
  */
 {
 	const _resolveSpan = function(span) {
@@ -28,17 +33,13 @@
 		return {key: tail_key, value: String(vs)}
 	};
 	
-	var fanstatic = {
+	const _fanstatic = {
 		settings: {
 			current_script: document.currentScript,
 			base_url: document.currentScript.dataset.baseUrl ? document.currentScript.dataset.baseUrl : 'https://fanstatic.annexdesk.com/',
 			version: 'v2',
 			trail_key: '_',
 			trail_span: '1d', //dhms
-		},
-
-		getVersionedBaseUrl: function(version =  this.settings.version) {
-			return this.settings.base_url + version + '/';
 		},
 
 		assign: function(opt) {
@@ -181,6 +182,8 @@
 			return this.insertStyles(urls_);
 		},
 
+		/* Async Counter */
+
 		asyncCounter : function(count, onComplete) {
 			return {
 				counter: count,
@@ -190,13 +193,7 @@
 			}
 		},
 
-		removeTrailingSlash : function (str) {
-			return str.replace(/\/+$/, '');
-		},
-
-		withTrailingSlash : function (str) {
-			return '/' == str[str.length - 1] ? str : str + '/';
-		},
+		
 
 		/* trail */
 
@@ -225,7 +222,7 @@
 				: `${trail.key}=${trail.value}`
 		},
 		
-		/* Fetch */
+		/* Data Fetchers */
 
 		fetchUrls: async function(urls, opt) {
 			let result = []
@@ -292,7 +289,19 @@
 			return isArray ? result : result[0];
 		},
 
-		/* url */
+		/* URL Helper */
+
+		removeTrailingSlash : function (str) {
+			return str.replace(/\/+$/, '');
+		},
+
+		withTrailingSlash : function (str) {
+			return '/' == str[str.length - 1] ? str : str + '/';
+		},
+		
+		getVersionedBaseUrl: function(version =  this.settings.version) {
+			return this.settings.base_url + version + '/';
+		},
 
 		getLandingPath: function(appendSlash = false) {
 			let path = (window.location.origin + window.location.pathname)
@@ -312,60 +321,70 @@
 			return entry ? entry[0] : null;
 		},
 
-		/* Commands */
-		_commandAttributes: {},
-		_commands: {},
+		/* Prepared Command */
 
-		registerCommand: function(command, fn) {
-			if (this._commands.hasOwnProperty(command)) {
-				throw '❌ Fail registering command: already exists';
-			}
+		command: {
+			_attributes: {
+				'data-fanstatic': async function(target, query) {
+					await fanstatic.command.runCommand(query, target, null);
+				},
+			},
+			_commands: {},
 
-			this._commands[command] = fn
-		},
+			registerCommand: function(command, fn) {
+				if (this._commands.hasOwnProperty(command)) {
+					throw '❌ Fanstatic.command: Fail registering command, command already exists';
+				}
 
-		run: function(command, target, args) {
-			return this.runCommand(command, target, args);
-		},
+				this._commands[command] = fn
+			},
 
-		runCommand: function(command, target, args) {
-			if (this.settings.log_render) console.log('🤖 command:', command, target)
+			registerAttribute: function(attribute, fn) {
+				if (this._attributes.hasOwnProperty(attribute)) {
+					throw '❌ fanstatic.command: Fail registering attribute, attribute already exists';
+				}
 
-			let fn = this._commands[command]
-			
-			if (fn) return fn(this, target, args)
-		},
+				this._attributes[attribute] = fn
+			},
 
-		searchAndRunCommand: async function(roof, suffix='') {
-			await this.processCommandAttributes(roof, suffix);
-		},
+			processAttributes: async function(roof, suffix='') {
+				let count = 0;
+				let targets;
 
-		processCommandAttributes: async function(roof, suffix='') {
-			let count = 0;
-			let targets;
+				/* with command attributes */
+				for (let cmdAttr of Object.entries(this._attributes)) {
+					const attr = cmdAttr[0] + suffix;
+					targets = roof.querySelectorAll(`[${attr}]`);
 
-			/* with command attributes */
-			for (let cmdAttr of Object.entries(this._commandAttributes)) {
-				const attr = cmdAttr[0] + suffix;
-				targets = roof.querySelectorAll(`[${attr}]`);
+					if (targets) {
+						count += targets.length;
 
-				if (targets) {
-					count += targets.length;
+						for (let target of targets) {
+							const query = target.getAttribute(attr)
+							const fn = cmdAttr[1]
 
-					for (let target of targets) {
-						const query = target.getAttribute(attr)
-						const fn = cmdAttr[1]
-
-						target.removeAttribute(cmdAttr[0])
-						await fn(this, target, query)
+							target.removeAttribute(cmdAttr[0])
+							// await fn(this, target, query)
+							await fn(target, query)
+						}
 					}
 				}
-			}
 
-			if (this.settings.log_process) console.log('processCommandAttributes:', count)
+				if (_fanstatic.settings.log_process) console.log('processCommandAttributes:', count)
+			},
+
+			runCommand: function(command, target, args) {
+				if (_fanstatic.settings.log_render) console.log('🤖 command:', command, target)
+
+				let fn = this._commands[command]
+				
+				// if (fn) return fn(this, target, args)
+				if (fn) return fn(target, args)
+			},
 		},
 	}
 
+	var fanstatic = _fanstatic;
 	window.dispatchEvent(new CustomEvent('fanstatic.load'), { detail: fanstatic })
 	console.log('⭐ fanstatic usage visit https://fanstatic.annexdesk.com/docs/?doc=script-help')
 }
