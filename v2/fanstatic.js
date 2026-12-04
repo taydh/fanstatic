@@ -36,7 +36,7 @@
 	const _fanstatic = {
 		settings: {
 			current_script: document.currentScript,
-			base_url: document.currentScript.dataset.baseUrl ? document.currentScript.dataset.baseUrl : 'https://fanstatic.annexdesk.com/',
+			base_url: document.currentScript.dataset.baseUrl ? this.withoutTrailingSlash(document.currentScript.dataset.baseUrl) : 'https://fanstatic.annexdesk.com',
 			version: 'v2',
 			trail_key: '_',
 			trail_span: '1d', //dhms
@@ -291,7 +291,7 @@
 
 		/* URL Helper */
 
-		removeTrailingSlash : function (str) {
+		withoutTrailingSlash : function (str) {
 			return str.replace(/\/+$/, '');
 		},
 
@@ -300,23 +300,24 @@
 		},
 		
 		getVersionedBaseUrl: function(version =  this.settings.version) {
-			return this.settings.base_url + version + '/';
+			return this.settings.base_url + '/' + version;
 		},
 
-		getLandingPath: function(appendSlash = false) {
+		getLandingPath: function(siteBaseUrl, appendSlash = false) {
 			let path = (window.location.origin + window.location.pathname)
-				.slice(this.settings.base_url?.length - 1 || 0);
+				.slice(fanstatic.withoutTrailingSlash(siteBaseUrl).length);
 
 			return appendSlash ? ('/' == path[path.length - 1] ? path : path + '/') : path;
 		},
 		
-		getLandingPathEntries: function() {
-			return this.getLandingPath(true).split('/').slice(1,-1)
+		getLandingPathEntries: function(siteBaseUrl) {
+			return this.getLandingPath(siteBaseUrl, true).split('/').slice(0,-1)
 		},
 
-		getLandingPage: function(route, appendSlash = false) {
-			let lp = this.getLandingPath(appendSlash)
-			let entry = Object.entries(route).find(a => a[1].includes(lp))
+		getLandingPage: function(siteBaseUrl, route, appendSlash = false) {
+			let lps = this.getLandingPathEntries(siteBaseUrl, appendSlash);
+			let lp = lps[lps.length - 1];
+			let entry = Object.entries(route).find(a => a[1] == lp)
 
 			return entry ? entry[0] : null;
 		},
@@ -364,21 +365,20 @@
 							const fn = cmdAttr[1]
 
 							target.removeAttribute(cmdAttr[0])
-							// await fn(this, target, query)
+							
 							await fn(target, query)
 						}
 					}
 				}
 
-				if (_fanstatic.settings.log_process) console.log('processCommandAttributes:', count)
+				if (_fanstatic.settings.log_process) console.log('fanstatic.command.processAttributes count:', count)
 			},
 
-			runCommand: function(command, target, args) {
+			runCommand: async function(command, target, args) {
 				if (_fanstatic.settings.log_render) console.log('🤖 command:', command, target)
 
 				let fn = this._commands[command]
 				
-				// if (fn) return fn(this, target, args)
 				if (fn) return fn(target, args)
 			},
 		},

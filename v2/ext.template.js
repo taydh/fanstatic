@@ -28,7 +28,7 @@
 				data: data,
 			}, args?.templateOptions || {});
 			
-			await _fanstatic.appendTemplate(target, template, templateOptions);
+			return _fanstatic.appendTemplate(target, template, templateOptions);
 		},
 		'fanstatic.replaceTemplate': async function(target, args) {
 			var template = args?.template
@@ -42,7 +42,7 @@
 				data: data,
 			}, args?.templateOptions || {});
 
-			await _fanstatic.replaceTemplate(target, template, templateOptions);
+			return _fanstatic.replaceTemplate(target, template, templateOptions);
 		},
 		'fanstatic.replaceModel': async function(target, args) {
 			var dataElement = target.querySelector('script[type="text/json"]') || target.querySelector('script[type="text/yaml"]');
@@ -50,7 +50,7 @@
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
 
-			await _fanstatic.replaceTemplate(target, template, { model: data, data: data });
+			return _fanstatic.replaceTemplate(target, template, { model: data, data: data });
 		},
 		'fanstatic.appendModel': async function(target, args) {
 			var dataElement = target.querySelector('script[type="text/json"]') || target.querySelector('script[type="text/yaml"]');
@@ -58,24 +58,24 @@
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
 
-			await _fanstatic.appendTemplate(target, template, { model: data, data: data});
+			return _fanstatic.appendTemplate(target, template, { model: data, data: data});
 		},
 		'fanstatic.replaceYaml': async function(target, args) {
 			var data = jsyaml.load(target.querySelector('script[type="text/yaml"]').innerHTML)
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
-			await _fanstatic.replaceTemplate(target, template, { model: data, data: data });
+			return _fanstatic.replaceTemplate(target, template, { model: data, data: data });
 		},
 		'fanstatic.appendYaml': async function(target, args) {
 			var data = jsyaml.load(target.querySelector('script[type="text/yaml"]').innerHTML)
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
-			await _fanstatic.replaceTemplate(target, template, { model: data, data: data });
+			return _fanstatic.replaceTemplate(target, template, { model: data, data: data });
 		},
 		'fanstatic.appendMarkdown': async function(target, args) {
 			var template = args?.template
 				|| (target.dataset.templateUrl ? target.dataset.templateUrl : target.querySelector('template'))
-			await _fanstatic.appendTemplate(target, template, { renderer: 'markdown' });
+			return _fanstatic.appendTemplate(target, template, { renderer: 'markdown' });
 		},
 	}).forEach(([command, fn]) => {
 		_fanstatic.command.registerCommand(command, fn);
@@ -84,34 +84,34 @@
 	Object.entries({
 		'data-template': async function(target, query) {
 			let command = query;
-			await fanstatic.command.runCommand(command, target)
+			return fanstatic.command.runCommand(command, target)
 		},
 		'data-template-append': async function(target, query) {
-			await fanstatic.command.runCommand('append', target, {
+			return fanstatic.command.runCommand('fanstatic.appendTemplate', target, {
 				template: query, // default selector sudah tercover di command // || target.querySelector('template')
 				templateOptions: fanstatic.elementStorage.get(target, 'templateOptions') || null,
 			})
 		},
 		'data-template-replace': async function(target, query) {
-			await fanstatic.command.runCommand('replace', target, {
+			return fanstatic.command.runCommand('fanstatic.replaceTemplate', target, {
 				template: query, // default selector sudah tercover di command //|| target.querySelector('template')
 				templateOptions: fanstatic.elementStorage.get(target, 'templateOptions') || null,
 			})
 		},
 		'data-template-append-model': async function(target, query) {
-			await fanstatic.command.runCommand('append-model', target, {
+			return fanstatic.command.runCommand('fanstatic.appendModel', target, {
 				template: query, // default selector sudah tercover di command // || target.querySelector('template'),
 				data: fanstatic.elementStorage.get(target, 'templateOptions').model || null,
 			})
 		},
 		'data-template-replace-model': async function(target, query) {
-			await fanstatic.command.runCommand('replace-model', target, {
+			return fanstatic.command.runCommand('fanstatic.replaceModel', target, {
 				template: query, // default selector sudah tercover di command // || target.querySelector('template'),
 				data:  fanstatic.elementStorage.get(target, 'templateOptions').model || null,
 			})
 		},
 		'data-template-append-markdown': async function(target, query) {
-			await fanstatic.command.runCommand('append-markdown', target, {
+			return fanstatic.command.runCommand('fanstatic.appendMarkdown', target, {
 				template: query // default selector sudah tercover di command // || target.querySelector('template')
 			})
 		},
@@ -321,8 +321,7 @@
 			}
 
 			/* run commands */
-			// await this.searchOnLoadAndRun(roof)
-			this.command.processAttributes(roof);
+			await this.command.processAttributes(roof);
 
 			/* apply template classfix, on load not affected by FOUC */
 			if (scriptOpt.classfix) this.applyClassfix(roof, scriptOpt.classfix, url);
@@ -576,7 +575,7 @@
 		resolvePartUrl: function(frame) {
 			const baseUrl = frame.match(/^.+?:\/\//i) 
 				? frame 
-				: _fanstatic.settings.base_url + _fanstatic.settings.version + '/part-frames/'+frame.replace('.','/')+'.htm';
+				: _fanstatic.settings.base_url + '/' + _fanstatic.settings.version + '/part-frames/'+frame.replace('.','/')+'.htm';
 			
 			return baseUrl;
 		},
