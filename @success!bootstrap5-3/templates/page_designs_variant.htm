@@ -1,0 +1,162 @@
+<div id="webframe-modal-area" class="py-3">
+	<!-- <button type="button" class="btn btn-primary d-none" data-bs-toggle="modal" data-bs-target="#Webframe_Modal">
+		Launch demo modal
+	</button> -->
+</div>
+
+<script>
+	const ds = fanstatic.design;
+
+	return async function (roof, data) {
+		const variantString = site.usp.get('variant');
+		const designMap = await site.designMap;
+		const designParts = site.getDesignParts(variantString);
+		const groupItem = designMap.groups.find(item => item.group == designParts.group);
+		const designItem = groupItem.designs.find(item => item.name == designParts.design);
+		const variantItem = designItem.variants.find(item => item.name == designParts.variant);
+		const variantInfo = await fanstatic.fetchYaml(`${site.env.design_base_url}/(assets)/${groupItem.group}/${designItem.name}@${variantItem.name}/info.yaml?` + fanstatic.trail());
+
+		await (await site.variantModule).setupPreviewModal(roof.querySelector('#webframe-modal-area'));
+
+		const sectionTitleController = await fanstatic.appendPart(roof, 'section.title', {
+			$id: 'title',
+			$attr: {
+				class: 'hidden'
+			},
+			title: designItem.label,
+		});
+
+		const sectionContentController = await fanstatic.appendPart(roof, 'section.content', {
+			$id: 'details',
+			$hgroup: true, 
+			// topic: '← ' + groupItem.label,
+			title: designItem.label,
+			subtitle: variantItem.label,
+			summary: variantItem.description,
+		});
+
+		sectionContentController.select('topic').innerHTML = fanstatic.renderJhtm(ds.tag('a', { href: "designs#group_" + groupItem.group }, '← ' + groupItem.label));
+		sectionContentController.select('title').classList.add(['fs-1']);
+		sectionContentController.select('subtitle').classList.add(['fs-3']);
+
+		await fanstatic.appendHtml(sectionContentController.head, fanstatic.renderJhtm([
+			ds.tag('figure', { class: 'p-3 text-center' }, [
+				ds.tag('img', { src: site.env.design_base_url + `/(assets)/(thumbnails)/${variantString}.png`, class:'border rounded', style: 'width: 80%' })
+			]),
+			ds.div({ data: { prop: 'tools'}}, [
+				ds.flex({}, {}, {
+					items: [
+						ds.tag('a', { class: 'btn btn-primary', type: 'button', data: { 'bs-toggle': 'modal', 'bs-target': '#DesignPreview_Modal'} }, 'Live preview')
+					]
+				})
+			]),
+		]));
+
+		await fanstatic.appendTemplate(sectionContentController.body, `${site.env.design_base_url}/(assets)/${groupItem.group}/design-content.${designItem.name}.md?` + fanstatic.trail(), {
+			renderer: 'markdown'
+		});
+
+		await fanstatic.appendTemplate(sectionContentController.body, `${site.env.design_base_url}/(assets)/${groupItem.group}/${designItem.name}@${variantItem.name}/content.md?` + fanstatic.trail(), {
+			renderer: 'markdown'
+		});
+
+		await fanstatic.appendTemplate(sectionContentController.body, `${site.env.design_base_url}/(assets)/${groupItem.group}/design-content.${designItem.name}.themes.md?` + fanstatic.trail(), {
+			renderer: 'markdown'
+		});
+
+		await fanstatic.appendTemplate(sectionContentController.body, `${site.env.design_base_url}/(assets)/${groupItem.group}/group-content.md?` + fanstatic.trail(), {
+			renderer: 'markdown'
+		});
+
+		const sectionDownloadController = await fanstatic.appendPart(roof, 'section.content-cluster', {
+			$id: 'download',
+			$hgroup: true,
+			title: 'Download',
+			subtitle: 'Choose from the following supported framework',
+			items: variantItem.frameworks.map(framework => {
+				const frameworkItem = designMap.frameworks.find(item => item.name == framework);
+
+				return new fanstatic.Part('block.content', {
+					$attr: {
+						class: 'd-flex flex-md-row justify-content-between'
+					},
+					title: frameworkItem.label,
+					subtitle: frameworkItem.description,
+					actions: [
+						ds.tag('a', { class: 'btn btn-secondary', href: "#download" }, [
+							ds.tag('i', { class: 'bi bi-download'}),
+							'&nbsp',
+							'Download'
+						])
+					],
+				});
+			}),
+		});
+
+		const sectionDonateController = await fanstatic.appendPart(roof, 'section.content', {
+			$id: 'donation',
+			$hgroup: true,
+			title: 'Donate',
+			subtitle: 'Support this design, the Fanstatic project, and overall Instant Design templates',
+			body: ds.tag('p', [
+				ds.tag('a', { class: 'btn btn-warning' }, [
+					ds.tag('i', { class: 'bi bi-heart-fill', style: 'color:red;' }),
+					'&nbsp',
+					'Support us'
+				]),
+				ds.br(),
+				ds.tag('span', { class: 'small' }, 'processed by mayar.id'),
+			]),
+		});
+
+		let variantIndex;
+
+		for (let i = 0; i < designItem.variants.length; i++) {
+			if (designItem.variants[i] == variantItem) {
+				variantIndex = i;
+				break;
+			}
+		}
+
+		const getVariantString = function (variantIndex) {
+			const variantItem = designItem.variants[variantIndex];
+
+			return groupItem.group + '.' + designItem.name + '@' + variantItem.name;
+		}
+
+		const sectionVariantNavController = await fanstatic.appendPart(roof, 'base.section', {
+			$id: 'variantNav',
+			content: new fanstatic.Part('cluster.stack', {
+				$attr: {
+					class: 'd-md-flex justify-content-between'
+				},
+				items: [
+					variantIndex > 0
+						? ds.wrap({data:{prop:'variantNavPrev'}}, [
+							ds.div({class:'fw-bold'}, '‹ Previous variant'),
+							ds.tag('a',{href:'designs?variant=' + getVariantString(variantIndex - 1)}, designItem.variants[variantIndex - 1].label)
+						])
+						: false,
+					variantIndex < designItem.variants.length - 1
+						? ds.wrap({class:'text-end', data:{prop:'variantNavNext'}},[
+							ds.div({class:'fw-bold'}, 'Next variant ›'),
+							ds.tag('a',{href:'designs?variant=' + getVariantString(variantIndex + 1)}, designItem.variants[variantIndex + 1].label)
+						])
+						: false,
+				]
+			})
+		});
+
+		this.classfix = {
+			'section > [data-pt=content]': 'container',
+			'hgroup p': 'text-center',
+			'[data-pt=head] > [data-pt=topic]': 'text-center',
+			'[data-pt=head] > [data-pt=summary]': 'text-center',
+			'[data-pt=head] > [data-prop=tools] > [data-ds=flex]': 'justify-content-center',
+			'#details [data-pt=head]': 'mb-3',
+			'#download [data-pt=item]:not(last-child)': 'py-2 border-bottom',
+			'#download [data-pt=body] [data-pt=title]': 'fw-bold',
+			'#donation [data-pt=body]': 'text-center',
+		}
+	}
+</script>

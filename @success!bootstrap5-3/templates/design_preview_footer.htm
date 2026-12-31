@@ -1,0 +1,114 @@
+<div class="d-flex justify-content-between w-100 gap-3">
+	<div>
+		Content Model<br>
+		<select class="form-select" name="contentModel">
+			<!-- <option value="">Change content model</option> -->
+			{{#group.models}}
+			<option value="{{.}}">{{.}}</option>
+			{{/group.models}}
+		</select>
+	</div>
+
+	<!-- <div>
+		Variant<br>
+		<select class="form-select" name="variant">
+			<option value="">Change variant</option>
+			{{#design.variants}}
+			<option value="{{name}}">{{name}} - {{frameworkInfo.label}}</option>
+			{{/design.variants}}
+			<option value="none">none - (no style)</option>
+		</select>
+	</div> -->
+
+	<div data-prop="theme">
+		<div class="d-flex justify-content-between gap-2">
+			<div>Theme</div>
+			<div class="form-check form-switch">
+				<input class="form-check-input" type="checkbox" value="1" role="switch" id="preview_switchCheckMode">
+  				<label class="form-check-label" for="preview_switchCheckMode"><i class="bi bi-moon-fill"></i></label>
+			</div>
+		</div>
+		
+		<select class="form-select" name="theme">
+			<!-- <option value="">Change theme</option> -->
+			{{#design.themes}}
+			<option value="{{.}}">{{.}}</option>
+			{{/design.themes}}
+		</select>
+	</div>
+	
+	<div data-prop="framework">
+		<div class="d-flex justify-content-between gap-2">
+			<div>CSS Framework</div>
+			<div>
+				<a href="#"><i class="bi bi-arrow-up-right-square"></i></a>
+			</div>
+		</div>
+		<select class="form-select" name="framework">
+			{{#variant.frameworks}}
+			<option value="{{name}}">{{label}}</option>
+			{{/variant.frameworks}}
+		</select>
+	</div>
+
+	<div class="flex-fill d-flex justify-content-end">
+		<a id="frameUrlLink" 
+			class="btn btn-info d-inline-block" role="button" 
+			href=""
+			target="_blank"
+			title="Open preview in new tab"
+		>
+			<div class="text-center">
+				<div class="small">
+					Open in new tab
+				</div>
+				<div class="fs-3">
+					↗️
+				</div>
+			</div>
+		</a>
+		<!-- &nbsp;
+		<a class="btn btn-success d-inline-block" role="button" 
+			href="{{variant.zipUrl}}"
+			title="download current variant on a ZIP file"
+		>
+			<div class="text-center">
+				<div class="small">
+					Download
+				</div>
+				<div class="fs-3">
+					this variant
+				</div>
+			</div>
+		</a>
+		&nbsp; -->
+		<!-- <a class="btn btn-warning d-inline-block" role="button" 
+			href="{{design.designBaseUrl}}{{design.zipUrl}}"
+			title="download all variants of this design on a ZIP file"
+		>
+			<div class="text-center">
+				<div class="small">
+					Download
+				</div>
+				<div class="fs-3">
+					all variants
+				</div>
+			</div>
+		</a>
+		&nbsp; -->
+		<!-- <a class="btn btn-primary d-inline-block" role="button" 
+			href="{{design.designBaseUrl}}{{design.zipUrl}}"
+			title="support this design"
+		>
+
+			<div class="text-center">
+				<div class="small">
+					Donate
+				</div>
+				<div class="fs-3">
+					🪙
+				</div>
+			</div>
+		</a> -->
+	</div>
+</div>

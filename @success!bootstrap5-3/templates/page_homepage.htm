@@ -1,0 +1,17 @@
+<section id="hero" class="d-flex align-items-center">
+	<div class="container"></div>
+</section>
+<section id="intro" class="container"></section>
+<section id="products" class="container"></section>
+<section id="stats" class="container"></section>
+<!-- <section id="services" class="container"></section> -->
+
+<script>
+	return async function(roof, data) {
+		await fanstatic.appendTemplate(roof.querySelector('#hero > .container'), site.baseUrl.group + '/media/contents/homepage/hero.htm');
+		await fanstatic.appendTemplate(roof.querySelector('#intro'), site.baseUrl.group + '/media/contents/homepage/intro.htm');
+		await fanstatic.appendTemplate(roof.querySelector('#products'), site.baseUrl.group + '/media/contents/homepage/products.htm', { renderer:'markdown' });
+		await fanstatic.appendTemplate(roof.querySelector('#stats'), site.baseUrl.group + '/media/contents/homepage/stats.htm', { renderer:'markdown' });
+		// await fanstatic.appendTemplate(roof.querySelector('#services'), './contents/homepage/services3.htm');	
+	}
+</script>

@@ -4,7 +4,7 @@
 		var usp = new URLSearchParams(window.location.search)
 
 		if (!usp.has('post')) {
-			await fanstatic.append(roof, './contents/blog/' + settings.index, {
+			await fanstatic.appendTemplate(roof, './contents/blog/' + settings.index, {
 				data: {
 					settings: settings,
 				}
@@ -23,12 +23,12 @@
 					'./assets/templates/layout_blog.html',
 					'./contents/blog/' + post.slug + '.md'])
 				
-				await fanstatic.append(roof, './assets/templates/layout_blog.html')
+				await fanstatic.appendTemplate(roof, './assets/templates/layout_blog.html')
 
 				roof.querySelector('.website-blog-title').textContent = fanstatic.escapeHtml(post.title);
 				roof.querySelector('.website-blog-published-date').textContent = new Date(post.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 				
-				await fanstatic.append(roof.querySelector('.website-blog-content'), './contents/blog/' + post.slug + '.md', opt)
+				await fanstatic.appendTemplate(roof.querySelector('.website-blog-content'), './contents/blog/' + post.slug + '.md', opt)
 			}
 		}
 	}

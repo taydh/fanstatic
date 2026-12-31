@@ -1,0 +1,112 @@
+.page-blog hgroup {
+	padding-block: 1rem;
+}
+
+/* override bootstrap default */
+
+#container {
+	--gutter: 0;
+	--gutter-sm: 3rem;
+	--gutter-md: 5rem;
+}
+
+:root {
+	--font-family--header: "Merriweather", serif;
+	--fixed-padding-top: 130px;
+	--hero-height: 50vh;
+
+	--letter-spacing-1: -.250em;
+	--letter-spacing-2: -.125em;
+	--letter-spacing-3: 0em;
+	--letter-spacing-4: .125em;
+	--letter-spacing-5: .250em;
+}
+
+/* -- Element -- */
+html {
+	scroll-padding-top: var(--fixed-padding-top);
+	font-size: 16px;
+	letter-spacing: .5px;
+}
+
+body {
+	/* background-color: var(--bs-gray-100); */
+	background-color: var(--bs-white);
+}
+
+h2 {
+	font-family: var(--font-family--header);
+	font-size: var(--stbs-font-size--display-5);
+	font-weight: var(--stbs-font-weight--display-5);
+	margin-top: 1.5rem;
+	margin-bottom: 1.5rem;
+	text-align: center;
+}
+
+hgroup {
+	margin-bottom: 1.5rem;
+
+	h1, h2, h3, h4, h5, h6 {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	p {
+		margin-bottom: 0;
+	}
+}
+
+main {
+	margin-top: var(--fixed-padding-top);
+}
+
+main > section:not(:last-child) {
+	margin-bottom: 1rem;
+	border-bottom: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+}
+
+/* -- ID -- */
+
+#headbar {
+	background-color: white;
+	height: var(--fixed-padding-top);
+}
+
+#hero {
+	background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url('https://park.annexdesk.com/resources/pexels/pexels-kamo11235-667838--land-sm.jpg');
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
+
+	color: white;
+	height: var(--hero-height);
+	margin-bottom: 1rem;
+}
+
+/* -- Class -- */
+
+/* -- Other Attributes -- */
+
+*[data-fanstatic-visual-animation] {
+	visibility: hidden;
+}
+
+/* -- Media Query -- */
+@media (min-width: 768px) {
+	:root {
+		--fixed-padding-top: 80px;
+	}
+}
+
+@media (min-width: 992px) {
+	#hero {
+		background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://park.annexdesk.com/resources/pexels/pexels-kamo11235-667838--land-md.jpg');
+	}
+}
+
+@media (min-width: 1200px) {
+	#hero {
+		background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://park.annexdesk.com/resources/pexels/pexels-kamo11235-667838--land-lg.jpg');
+	}
+}
+

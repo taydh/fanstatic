@@ -1,0 +1,49 @@
+<section id="docs" class="x-page py-5">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-3 mb-4">
+				<div class="bg-light p-3 h-100 border-end">
+					<h5>Main Script</h5>
+					<ul class="list-unstyled">
+						<li><a href="./docs/?doc=starter">Fanstatic Scripts</a></li>
+					</ul>
+
+					<h5>Extensions</h5>
+					<ul class="list-unstyled">
+						<li><a href="./docs/?doc=designs">HTML Builder</a></li>
+						<li><a href="./docs/?doc=panels">Templating</a></li>
+						<li><a href="./docs/?doc=part-frames">Parts</a></li>
+					</ul>
+
+					<h5>Sub Systems</h5>
+					<ul class="list-unstyled">
+						<li><a href="./docs/?doc=subsystem.content-manager">Blog</a></li>
+						<li><a href="./docs/?doc=subsystem.chapter-manager">Documentation</a></li>
+					</ul>
+
+					<h5>Instant Design</h5>
+					<ul class="list-unstyled">
+						<li><a href="./docs/?doc=designs">Overview</a></li>
+						<li><a href="./docs/?doc=designs">Download</a></li>
+						<li><a href="./docs/?doc=designs">Install</a></li>
+						<li><a href="./docs/?doc=designs">Design Guide</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="col-lg-9" id="doc-content">
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	return async function(roof) {
+		const usp = new URLSearchParams(window.location.search)
+		const doc = usp.get('doc') || 'starter'
+		const acceptedValues = ['starter', 'panels', 'designs', 'blog']
+
+		if (acceptedValues.includes(doc)) {
+			await fanstatic.appendTemplate(roof.querySelector('#doc-content'), site.baseUrl.group + `/media/contents/docs/page_docs__${doc}.md`)
+		}
+	}
+</script>

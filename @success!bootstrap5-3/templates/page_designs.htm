@@ -1,0 +1,233 @@
+<div id="page_design">
+	<div class="mb-4 bg-dark-subtle">
+		<div class="container p-3 py-5 mb-3">
+			<h2 class="text-center">INSTANT DESIGN</h2>
+
+			<div class="text-md-center">
+				<p>
+					Fanstatic <strong>Instant Design</strong> offer web design templates where you can <u>download</u> the design and <u>updates</u> a few YAML and Markdown files for the contents.<br>
+					No need to hand edit the original template files to start using it, except for a few settings.
+				</p>
+
+				<p>
+					You can customize the pages or contents futher by learning how the design was built on the <a href="./docs/">documentation</a> page.<br>
+					If you need support in customizing or arranging your own custom designs, please <a href="mailto:contact@annexdesk.com">Contact for Service</a>.
+				</p>
+			</div>
+		</div>
+	</div>
+	
+	<div class="container">
+		<div id="groupNavigationArea" class="mb-5"></div>
+		<div id="designGrid" class="card-grid justify-content-start"></div>
+	</div>
+</div>
+
+<script id="groupNavigationTemplate" type="text/plain">
+	{{#categories}}
+	<div class="mb-3 fs-3">
+		<strong>{{label}}</strong>
+	</div>
+	<ul id="groupNavigation" class="nav nav-pills mb-3">
+		{{#groups}}
+		<li id="groupNavItem_{{group}}" class="nav-item" data-group-name="{{group}}">
+			<a href="#group_{{group}}" class="nav-link">{{label}}</a>
+		</li>
+		{{/groups}}
+	</ul>
+	{{/categories}}
+</script>
+
+<script id="designTemplate" type="text/plain">
+	{{#groups}}
+	<div class="mb-3 d-none" id="group_{{group}}">
+		<!-- <div 
+			data-template-onplace="viewport-enter-animate" 
+			data-visual-hidden data-visual-animation="slideInUp"> -->
+
+		<div>
+			<div style="min-height: 300px;">
+				<div class="d-flex justify-content-between align-items-center mb-3 px-3">
+					<h3 class="text-primary">{{label}}</h3>
+					<div>
+						{{designs.length}} Design Look &bull; <a href="#" title="view the data model sample">data model sample</a>
+					</div>
+				</div>
+
+				<div class="accordion">
+					{{#designs}}
+					<div id="gridDesign_{{group}}_{{name}}" class="accordion-item" 
+						data-prop-role="gridDesign"
+					>
+						<div id="gridDesignHeader_{{group}}_{{name}}" class="accordion-header" data-prop-role="gridDesignHeader" >
+							<a class="accordion-button btn" type="button" 
+								data-bs-toggle="collapse" data-bs-target="#gridDesignBody_{{group}}_{{name}}" 
+								aria-expanded="true" aria-controls="gridDesignBody_{{group}}_{{name}}"
+							>
+								<hgroup>
+									<h4>{{label}}</h4>
+									<p class="m-0">
+										{{description}}<br>
+										{{variants.length}} Variant(s)
+									</p>
+								</hgroup>
+							</a>
+
+
+							<!-- <a href="{{download}}" class="x-download-button btn btn-primary" title="download">
+								<i class="bi bi-download"></i> Download all variants
+							</a> -->
+						</div>
+						<div id="gridDesignBody_{{group}}_{{name}}" class="accordion-collapse collapse show" 
+							data-bs-parent="#gridDesignHeader_{{group}}_{{name}}"
+							data-prop-role="gridDesignBody"
+						>
+							<div class="row g-3 p-3">
+								{{#variants}}
+								<div class="col-md-6">
+									<article class="card">
+										<img  class="card-img-top border-bottom" src="{{instantBaseUrl}}/(assets)/(thumbnails)/{{group}}.{{designInfo.name}}@{{name}}.png" style="width:100%">
+										<div class="card-body">
+											<div class="float-none float-md-end small px-md-2 bg-md-white border-md rounded-5">
+												{{frameworkInfo.label}}
+											</div>
+											<hgroup class="float-none float-md-start">
+												<h5><strong>{{label}}</strong></h5>
+												<p class="m-0">{{description}}</p>
+											</hgroup>
+										</div>
+										<div class="card-footer">
+											<div class="text-center">
+												<div>
+													<!-- <button class="x-live-demo-button btn btn-info w-100" title="preview"
+														data-id="{{id}}"
+														data-gesture="{{gesture}}"
+														data-group="{{group}}"
+														data-design="{{designInfo.name}}"
+														data-framework="{{frameworkInfo.name}}"
+														data-variant="{{name}}"
+														data-bs-toggle="modal"
+														data-bs-target="#Webframe_Modal">
+														<i class="bi bi-eye"></i> Preview
+													</button> -->
+													<a class="btn btn-primary w-100" href="designs?variant={{group}}.{{designInfo.name}}@{{name}}">Details</a>
+												</div>
+											</div>
+										</div>
+									</article>
+								</div>
+								{{/variants}}
+							</div>
+						</div>
+					</div>
+					{{/designs}}
+				</div>		
+			</div>
+		</div>
+	</div>
+	{{/groups}}
+</script>
+
+<script>
+	const _setupGroupNavigation = function (roof, designMap) {
+		const target = roof.querySelector('#groupNavigationArea');
+		const template = fanstatic.detachElement(roof, '#groupNavigationTemplate', 'innerText');
+
+		target.append(fanstatic.parseHTML(Mustache.render(template, {
+			categories: designMap.groups.reduce((accumulator, group) => {
+				const category = accumulator.find(cat => cat.name == group.category);
+				
+				if (!category) {
+					const categoryItem = designMap.categories.find(c => c.name == group.category);
+
+					if (!categoryItem) console.error('Category item not found: ' + group.category)
+
+					accumulator.push(Object.assign({
+						groups: [group]
+					}, categoryItem));
+				}
+				else {
+					category.groups.push(group);
+				}
+				
+				return accumulator;
+			}, []),
+		})));
+
+		fanstatic.command.processAttributes(target);
+	}
+
+	const _setupDesignGrid = function (roof, instantBaseUrl, designMap) {
+		const designGrid = roof.querySelector('#designGrid');
+		const designGridTemplate = fanstatic.detachElement(roof, '#designTemplate', 'innerText');
+
+		for (let g of designMap.groups) {
+			g.designs = g.designs || [];
+			
+			for (let d of g.designs) {
+				d.instantBaseUrl = instantBaseUrl;
+				d.url = `${instantBaseUrl}/${g.group}/index-${d.name}.html`;
+				// d.variants = [];
+				
+				for (const v of d.variants) {
+					v.designInfo = d;
+					v.frameworks = v.frameworks.map(f => {
+						return {
+							frameworkInfo: designMap.frameworks.find(o => o.name == f),
+							zipUrl: `${instantBaseUrl}/(download)/${g.group}.${d.name}\@${v.name}\!${f}.zip`,
+						}
+					})
+				}
+			}
+		}
+
+		designGrid.append(fanstatic.parseHTML(Mustache.render(designGridTemplate, designMap)));
+		fanstatic.command.processAttributes(designGrid);
+	}
+
+	const _changeGroup = function(groupName) {
+		const navLink = document.body.querySelector('[data-group-name="' + groupName + '"] a');
+		// const selectedGroupName = navLink.parentElement.dataset.groupName
+
+		const currentNavLink = document.querySelector('#groupNavigation .nav-link.active');
+		
+		if (currentNavLink) {
+			currentNavLink.classList.remove('active');
+			document.querySelector('#group_' + currentNavLink.parentElement.dataset.groupName)?.classList.add('d-none');
+		}
+
+		navLink.classList.add('active');
+		document.querySelector('#group_' + groupName)?.classList.remove('d-none');
+	}
+
+	//# sourceURL=page_design.js`;
+	return {
+		onload: async function (roof, data, url) {
+			const instantBaseUrl = data.design_base_url;
+			const designMap = await fanstatic.fetchYaml(instantBaseUrl + '/(assets)/design-map.yaml?' + fanstatic.tail());
+			
+			_setupGroupNavigation(roof, designMap);
+			_setupDesignGrid(roof, instantBaseUrl, designMap);
+			
+			// roof.querySelectorAll('#groupNavigation .nav-item .nav-link').forEach(elem => elem.addEventListener('click', _onGroupClicked));
+
+			window.addEventListener('hashchange', function(ev) {
+				if (!window.location.hash.startsWith('#group_')) return false;
+
+				const groupName = window.location.hash.split('#group_')[1];
+
+				_changeGroup(groupName);
+			});
+		},
+		onplace: async function (nodes, data) {
+			fanstatic.applyFragmentLinkBase(document.querySelector('#page_design'));
+			
+			if (window.location.hash) {
+				window.dispatchEvent(new Event('hashchange'));
+			}
+			else {
+				document.querySelector('#groupNavigation .nav-item:first-child .nav-link').click();
+			}
+		}
+	}
+</script>

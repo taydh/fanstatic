@@ -1,0 +1,43 @@
+## OUR LIBRARIES
+Use our fanstatic library to build any web pages yourself.
+
+### **Main Library** 
+A collection of javascript helper methods to enable our approach.  
+
+Includes: 
+- **Loaders** methods to insert scripts, styles, fecthing data, or preloads dynamically.
+- **Element Weak Map** methods to store data and function binded to particular HTML element.
+- **Templating** methods to insert external templates dynamically.
+- **HTML Build Helper** methods to compose HTML by script.
+
+### **Parts** 
+Fanstatic Parts are hosted templates that ready to use from any websites. Similar how a widget works but can cover partial or entire structure of the rendered HTML.
+
+Includes:
+- **Frames**
+- **Actions**
+
+### **Subsystems**
+A collection of javascript libraries to handle generic front-end subsytems.
+
+Includes:
+- **Content Manager**
+  General purpose multi page website.
+- **Post Manager**
+  General blogging subsytem.
+- **Documentation Manager**
+  General documentation subsytem.
+			
+<script>
+	return async function (roof, nodes) {
+		roof.querySelector('h2').setAttribute('data-template-onplace', 'viewport-enter-animate')
+		roof.querySelector('h2').setAttribute('data-visual-animation', 'slideInUp')
+		roof.querySelector('h2').setAttribute('data-visual-hidden', '')
+		var newHomes = fanstatic.adoptSiblings(
+			roof.querySelectorAll('h3'),
+			function(){ return fanstatic.parseHTML('<div class="card card-body mb-3" data-template-onplace="viewport-enter-animate" data-visual-hidden data-visual-animation="fadeInRightBig"></div>', true) },
+			function(){ return fanstatic.parseHTML('<div class=""></div>', true) })
+		roof.append(newHomes)
+		roof.querySelector('p').classList.add('text-center')
+	}
+</script>

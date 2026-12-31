@@ -1,0 +1,49 @@
+<section id="headbar" class="fixed-top border-bottom">
+	<div class="container"></div>
+</section>
+
+<main id="page"></main>
+
+<script>
+	return {
+		onload: async function(roof, data) {
+			const pageBox = roof.querySelector('#page')
+			const isHomepage = fanstatic.withoutTrailingSlash(window.location.href) == fanstatic.settings.base_url || window.location.href == fanstatic.settings.base_url + '/index.html';
+
+			await fanstatic.appendTemplate(roof.querySelector('#headbar > .container'), site.baseUrl.variant + '/templates/section_header.htm');
+
+			if (isHomepage) {	
+				await fanstatic.appendTemplate(pageBox, site.baseUrl.variant + '/templates/page_homepage.htm');
+			}
+			else {
+				if (window.location.pathname.includes('/designs')){	
+					if (site.usp.has('variant')) {
+						await fanstatic.appendTemplate(pageBox, site.baseUrl.variant + '/templates/page_designs_variant.htm', {
+							data: {
+								design_base_url: data.host_env.design_base_url,
+							}
+						});
+					}
+					else {
+						await fanstatic.appendTemplate(pageBox, site.baseUrl.variant + '/templates/page_designs.htm', {
+							data: {
+								design_base_url: data.host_env.design_base_url,
+							}
+						});
+					}
+				}
+				else if (window.location.pathname.includes('/showcases')){
+					await fanstatic.appendTemplate(pageBox, site.baseUrl.variant + '/templates/page_showcases.htm')
+				}
+				else if (window.location.pathname.includes('/docs')){
+					await fanstatic.appendTemplate(pageBox, site.baseUrl.variant + '/templates/page_docs.htm')
+				}
+				else if (window.location.pathname.includes('/blog')){
+					await fanstatic.appendTemplate(pageBox, site.baseUrl.variant + '/templates/page_blog.htm')
+				}
+			}
+
+			await fanstatic.appendTemplate(roof, site.baseUrl.variant + '/templates/section_footer.htm')
+		},
+	}
+</script>
