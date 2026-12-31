@@ -12,7 +12,7 @@
 
 	_fanstatic.assign({
 		local_area_id: 'fanstatic-area',
-		log_process: false,
+		log_render: false,
 	})
 
 	Object.entries({
@@ -165,7 +165,7 @@
 							hasError = error
 							
 							if (error._part) throw error
-							else console.error(error.message, urlRel);
+							else console.error('[fanstatic template load error]', error.message, urlRel);
 
 							reject(error);
 						}
@@ -245,11 +245,16 @@
 				return;
 			}
 
-			if (this.settings.log_process) console.log('🧩 resolving:', url)
+			if (this.settings.log_render) console.log('🧩 resolving:', url)
 
-			var tpl = (url && typeof(url) === 'object' && url.tagName === 'TEMPLATE')
-				? url
-				: await this._loadTemplate(url, opt)
+			try {
+				var tpl = (url && typeof(url) === 'object' && url.tagName === 'TEMPLATE')
+					? url
+					: await this._loadTemplate(url, opt)
+			} catch (error) {
+				// already emit console error on _loadTemplate
+				return false;
+			}
 
 			var part = this._resolvePartial(tpl)
 			var scriptOpt = {}
@@ -268,7 +273,7 @@
 				return await this._processPartial(target, url, opt, insertFn, part, scriptOpt)
 			}
 			catch (error) {
-				console.error('[error insert template]', url, error)
+				console.error('[error processing template]', url, error)
 				return false;
 			}
 		},
@@ -338,7 +343,7 @@
 				target[insertFn](...tmp.childNodes)
 			}
 
-			if (this.settings.log_process) console.log('🧵 inserted:', part.url)
+			if (this.settings.log_render) console.log('🧵 inserted:', part.url)
 			
 			/* roof changed after insert */
 
@@ -376,7 +381,7 @@
 				// await this.searchOnPlaceAndRun(roof)
 				this.command.processAttributes(roof, '-onplace');
 
-				if (this.settings.log_process) console.log('🎬 placed:', part.url)
+				if (this.settings.log_render) console.log('🎬 placed:', part.url)
 
 				/* apply global classfix before onplace method called */
 				/* update 2026-12-02 Global classfixes removed in favor of local classfix */
@@ -443,7 +448,7 @@
 			// 	}
 			// }
 
-			// if (this.settings.log_process) console.log('searchOnPlaceAndRun:', count)
+			// if (this.settings.log_render) console.log('searchOnPlaceAndRun:', count)
 		// },
 
 		/* Insert */
@@ -476,23 +481,33 @@
 		},
 
 		applyTemplate: function(target, url, opt, optMode = 0){
-			return this._insertTemplate(target, url, opt, optMode, 'replaceChildren')
+			return url instanceof fanstatic.Template
+				? url.apply(target)
+				: this._insertTemplate(target, url, opt, optMode, 'replaceChildren')
 		},
 		
 		appendTemplate: function(target, url, opt, optMode = 0){
-			return this._insertTemplate(target, url, opt, optMode, 'append')
+			return url instanceof fanstatic.Template
+				? url.append(target)
+				: this._insertTemplate(target, url, opt, optMode, 'append')
 		},
 		
 		prependTemplate: function(target, url, opt, optMode = 0){
-			return this._insertTemplate(target, url, opt, optMode, 'prepend')
+			return url instanceof fanstatic.Template
+				? url.prepend(target)
+				: this._insertTemplate(target, url, opt, optMode, 'prepend')
 		},
 
 		beforeTemplate: function(target, url, opt, optMode = 0){
-			return this._insertTemplate(target, url, opt, optMode, 'before')
+			return url instanceof fanstatic.Template
+				? url.before(target)
+				: this._insertTemplate(target, url, opt, optMode, 'before')
 		},
 
 		afterTemplate: function(target, url, opt, optMode = 0){
-			return this._insertTemplate(target, url, opt, optMode, 'after')
+			return url instanceof fanstatic.Template
+				? url.after(target)
+				: this._insertTemplate(target, url, opt, optMode, 'after')
 		},
 
 		// insert: function(target, url, opt, optMode = 0){
@@ -581,22 +596,34 @@
 		},
 
 		applyPart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'apply');
+			return frame instanceof fanstatic.Part
+				? frame.apply(el)
+				: this._insertPart(el, frame, opt, optMode, 'apply');
 		},
 		replacePart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'replace');
+			return frame instanceof fanstatic.Part
+				? frame.replace(el)
+				: this._insertPart(el, frame, opt, optMode, 'replace');
 		},
 		appendPart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'append');
+			return frame instanceof fanstatic.Part
+				? frame.append(el)
+				: this._insertPart(el, frame, opt, optMode, 'append');
 		},
 		prependPart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'replace');
+			return frame instanceof fanstatic.Part
+				? frame.prepend(el)
+				: this._insertPart(el, frame, opt, optMode, 'prepend');
 		},
 		beforePart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'before');
+			return frame instanceof fanstatic.Part
+				? frame.before(el)
+				: this._insertPart(el, frame, opt, optMode, 'before');
 		},
 		afterPart: async function(el, frame, opt, optMode = 2) {
-			return this._insertPart(el, frame, opt, optMode, 'after');
+			return frame instanceof fanstatic.Part
+				? this.afterContent(el, frame)
+				: this._insertPart(el, frame, opt, optMode, 'after');
 		},
 
 		Part: function(frame, opt, optMode = 2) {
@@ -699,11 +726,35 @@
 				}
 			} 
 			else if (typeof content === 'string') {
-				if (fnInsert == 'apply') target.textContent = content;
-				if (fnInsert == 'append' || fnInsert == 'after') target.textContent += content;
-				if (fnInsert == 'prepend' || fnInsert == 'before') target.textContent = content + target.textContent;
+				if (['apply', 'replace'].includes(fnInsert)) target.textContent = content;
+				if (['append', 'after'].includes(fnInsert)) target.textContent += content;
+				if (['prepend', 'before'].includes(fnInsert)) target.textContent = content + target.textContent;
 
 				return null;
+			}
+			else if (content instanceof HTMLCollection || content instanceof NodeList) {
+				if (['apply'].includes(fnInsert)) {
+					for (let elem of target.children) elem.remove();
+					target.append(...content);
+				}
+
+				if (['append','prepend','before','after'].includes(fnInsert)) target[fnInsert](...content);
+
+				if (['replace'].includes(fnInsert)) {
+					target.replaceWith(...content);
+				}
+			}
+			else if (content instanceof Node) {
+				if (['apply'].includes(fnInsert)) {
+					for (let elem of target.children) elem.remove();
+					target.append(content);
+				}
+
+				if (['append','prepend','before','after'].includes(fnInsert)) target[fnInsert](content);
+
+				if (['replace'].includes(fnInsert)) {
+					target.replaceWith(content);
+				}
 			}
 			else if (Array.isArray(content)) {
 				const result = [];
@@ -714,7 +765,7 @@
 
 				return result;
 			}
-			else {
+			else { // other type of object treated as jhtm object
 				fanstatic[fnInsert + 'Html'](target, _fanstatic.renderJhtm(content));
 
 				return null;

@@ -121,7 +121,7 @@
 							let cls = !Array.isArray(entry[1]) ? entry[1] : entry[1][0];
 							let stl = !Array.isArray(entry[1]) ? null : entry[1][1];
 
-							if (cls) elem.classList.add(...cls.split(' '));
+							if (cls) elem.classList.add(...cls.split(' ').filter(c => !!c));
 							if (stl) elem.setAttribute('style', (elem.getAttribute('style') || '') + ';' + stl);
 						// }
 					})
@@ -320,9 +320,15 @@
 			if (!selector) return;
 			const el = document.body.querySelector(selector);
 			if (!el) return;
-
-			console.log('scrolling to ', el);
 			el.scrollIntoView(opt);
+		},
+
+		applyFragmentLinkBase(roof) {
+			roof.querySelectorAll('a[href^="#"]').forEach(elem => {
+				const id = elem.getAttribute('href').slice(1);
+				
+				elem.href = location.pathname + location.search + '#' + id
+			});
 		},
 	});
 	

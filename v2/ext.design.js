@@ -18,7 +18,7 @@
 	}
 
 	const _toAttributesString = function(attributes) {
-		return Object.entries(attributes).map(([k,v]) => {
+		return Object.entries(attributes || {}).map(([k,v]) => {
 			if ('data' === k && typeof v === 'object') {
 				return _toDataAttributesString(v, 'data-');
 			}
@@ -190,27 +190,27 @@
 				[tagFill]: [],
 			};
 
-			if (1 == model.mode) { // all
+			if (1 == model.$mode) { // all
 				if (!model.foot) model.foot = true;
 				if (!model.cap) model.cap = true;
 			}
-			else if (2 == model.mode) { // head and body only
+			else if (2 == model.$mode) { // head and body only
 				model.cap = false;
 				model.foot = false;
 			}
-			else if (3 == model.mode) { // head, body, foot
+			else if (3 == model.$mode) { // head, body, foot
 				if (!model.foot) model.foot = true;
 				model.cap = false;
 			}
-			else if (4 == model.mode) { // cap, head, body
+			else if (4 == model.$mode) { // cap, head, body
 				if (!model.cap) model.cap = true;
 				model.foot = false;
 			}
 
-			if (model.cap) result[tagFill].push({[(attributes.$capTag || 'figure') + ' data-ds="cap"']: model.cap});
-			if (model.head) result[tagFill].push({[(attributes.$headTag || 'div') + ' data-ds="head"']: model.head});
-			if (model.body) result[tagFill].push({[(attributes.$bodyTag || 'div') + ' data-ds="body"']: model.body});
-			if (model.foot) result[tagFill].push({[(attributes.$footTag || 'div') + ' data-ds="foot"']: model.foot});
+			if (model.cap) result[tagFill].push({[(model.$capTag || 'figure') + ' data-ds="cap"' + _toAttributesString(model.$capAttr)]: model.cap});
+			if (model.head) result[tagFill].push({[(model.$headTag || 'div') + ' data-ds="head"' + _toAttributesString(model.$headAttr)]: model.head});
+			if (model.body) result[tagFill].push({[(model.$bodyTag || 'div') + ' data-ds="body"' + _toAttributesString(model.$bodyAttr)]: model.body});
+			if (model.foot) result[tagFill].push({[(model.$footTag || 'div') + ' data-ds="foot"' + _toAttributesString(model.$footAttr)]: model.foot});
 
 			return result;
 		},

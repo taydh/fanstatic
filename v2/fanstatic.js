@@ -57,27 +57,30 @@
 				var el
 				var asyncCounter = this.asyncCounter(urls.length, () => resolve(true))
 
-				for (let url of urls) {
-					el = document.createElement('script')
-					el.onload = (() => asyncCounter.done());
-					el.onerror = (() => asyncCounter.done());
+				if (urls.length == 0) resolve(true);
+				else {
+					for (let url of urls) {
+						el = document.createElement('script')
+						el.onload = (() => asyncCounter.done());
+						el.onerror = (() => asyncCounter.done());
 
-					for (let entry of Object.entries(defaultProperties)) {
-						el[entry[0]] = entry[1]
-					}
-
-					if (typeof url === 'object') {
-						el.src = url.src
-
-						for (let entry of Object.entries(url.attributes || {})) {
-							el.setAttribute(entry[0], entry[1])
+						for (let entry of Object.entries(defaultProperties)) {
+							el[entry[0]] = entry[1]
 						}
-					}
-					else {
-						el.src = url;
-					}
 
-					document.head.appendChild(el);
+						if (typeof url === 'object') {
+							el.src = url.src
+
+							for (let entry of Object.entries(url.attributes || {})) {
+								el.setAttribute(entry[0], entry[1])
+							}
+						}
+						else {
+							el.src = url;
+						}
+
+						document.head.appendChild(el);
+					}
 				}
 			});
 		},
@@ -91,15 +94,18 @@
 				var el;
 				var asyncCounter = this.asyncCounter(urls.length, () => resolve(true))
 
-				for (let url of urls) {
-					el = document.createElement('link')
-					el.onload = (() => asyncCounter.done());
-					el.onerror = (() => asyncCounter.done());
+				if (urls.length == 0) resolve(true);
+				else {
+					for (let url of urls) {
+						el = document.createElement('link')
+						el.onload = (() => asyncCounter.done());
+						el.onerror = (() => asyncCounter.done());
 
-					el.setAttribute('rel','stylesheet')
-					el.href = url
+						el.setAttribute('rel','stylesheet')
+						el.href = url
 
-					document.head.appendChild(el)
+						document.head.appendChild(el)
+					}
 				}
 			})
 		},
@@ -113,18 +119,21 @@
 				var el;
 				var asyncCounter = this.asyncCounter(urls.length, () => resolve(true))
 
-				for (let url of urls) {
-					el = document.createElement('link')
-					el.onload = (() => asyncCounter.done());
-					el.onerror = (() => asyncCounter.done());
-					
-					asyncCounter.done(); // no onload triggered
+				if (urls.length == 0) resolve(true);
+				else {
+					for (let url of urls) {
+						el = document.createElement('link')
+						el.onload = (() => asyncCounter.done());
+						el.onerror = (() => asyncCounter.done());
+						
+						asyncCounter.done(); // no onload triggered
 
-					el.setAttribute('rel','stylesheet/less');
-					el.setAttribute('type','text/css');
-					el.href = url
+						el.setAttribute('rel','stylesheet/less');
+						el.setAttribute('type','text/css');
+						el.href = url
 
-					document.head.appendChild(el)
+						document.head.appendChild(el)
+					}
 				}
 			})	
 		},
@@ -283,10 +292,22 @@
 
 		fetchYaml: async function(urlRel, opt = {}) {
 			let isArray = Array.isArray(urlRel)
-			let result = await this.fetchUrls(isArray ? urlRel : [urlRel], Object.assign(opt, { type: 'text' }))
-			result = result.map(text => jsyaml.load(text));
+			let result;
 
-			return isArray ? result : result[0];
+			try {
+				result = await this.fetchUrls(isArray ? urlRel : [urlRel], Object.assign(opt, { type: 'text' }))
+			} catch(err) {
+				console.error(err);
+			}
+
+			if (result) {
+				result = result.map(text => jsyaml.load(text));
+					
+				return isArray ? result : result[0];
+			}
+			else {
+				return null;
+			}
 		},
 
 		/* URL Helper */
@@ -314,10 +335,10 @@
 			return this.getLandingPath(siteBaseUrl, true).split('/').slice(0,-1)
 		},
 
-		getLandingPage: function(siteBaseUrl, route, appendSlash = false) {
+		getLandingPage: function(siteBaseUrl, routeEntries, appendSlash = false) {
 			let lps = this.getLandingPathEntries(siteBaseUrl, appendSlash);
 			let lp = lps[lps.length - 1];
-			let entry = Object.entries(route).find(a => a[1] == lp)
+			let entry = Object.entries(routeEntries).find(a => a[1].includes(lp))
 
 			return entry ? entry[0] : null;
 		},
@@ -371,7 +392,7 @@
 					}
 				}
 
-				if (_fanstatic.settings.log_process) console.log('fanstatic.command.processAttributes count:', count)
+				if (_fanstatic.settings.log_render) console.log('fanstatic.command.processAttributes count:', count)
 			},
 
 			runCommand: async function(command, target, args) {
