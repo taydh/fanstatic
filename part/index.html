@@ -4,7 +4,7 @@
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-		<base href=""> <!-- relative -->
+		<base href="/part/">
 		<title>Fanstatic CV Design</title>
 		
         <!-- CSS framework: BulmaCSS -->
@@ -16,8 +16,9 @@
         <script defer src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 		<script defer src="https://cdn.jsdelivr.net/npm/mustache@4.2.0/mustache.min.js"></script>
 		
-		<script defer src="https://fanstatic.annexdesk.com/v2/fanstatic.js"></script>
-		<!--script defer src="http://localhost/fanstatic2/v2/fanstatic.js"></script-->
+		<!-- <script defer src="https://fanstatic.annexdesk.com/v2/fanstatic.js"></script> -->
+		<script defer src="http://localhost/fanstatic2/v2/fanstatic.js"></script>
+
 		<script>
 			{
                 let origin = window.location.origin;
@@ -42,26 +43,22 @@
 						hostEnv = await fanstatic.fetchJson(originPath + '/env.' + window.location.host.replace(/[:/]/g, "_") + '.json');
 					}
 
-					document.head.querySelector('base').href = hostEnv.document_base_uri;
+					// document.head.querySelector('base').href = hostEnv.document_base_uri;
 				}
 
 				const loadExtensions = async function(asyncCounter) {
 					fanstatic.assign({
-						base_url: hostEnv.fanstatic_base_url,
-						// theme: 'earth',
-						// theme_framework: 'bulma',
-						// theme_mode: 'less',
+						base_url: fanstatic.withoutTrailingSlash(hostEnv.fanstatic_base_url),
 						// library_less_url: 'https://cdn.jsdelivr.net/npm/less',
 						trail_span: hostEnv.trail_span,
 						log_render: false,
 					});
 
 					await fanstatic.insertScripts([
-						fanstatic.getVersionedBaseUrl() + 'ext.tools.js?' + fanstatic.tail(),
-						fanstatic.getVersionedBaseUrl() + 'ext.visual.js?' + fanstatic.tail(),
-						fanstatic.getVersionedBaseUrl() + 'ext.design.js?' + fanstatic.tail(),
-						fanstatic.getVersionedBaseUrl() + 'ext.template.js?' + fanstatic.tail(),
-						fanstatic.getVersionedBaseUrl() + 'ext.style.js?' + fanstatic.tail(),
+						fanstatic.getVersionedBaseUrl() + '/ext.tools.js?' + fanstatic.tail(),
+						fanstatic.getVersionedBaseUrl() + '/ext.visual.js?' + fanstatic.tail(),
+						fanstatic.getVersionedBaseUrl() + '/ext.design.js?' + fanstatic.tail(),
+						fanstatic.getVersionedBaseUrl() + '/ext.template.js?' + fanstatic.tail(),
 					]);
 				}
 				
@@ -77,15 +74,14 @@
 					header.querySelector('.title').innerHTML = frame;
 
 					if (frame) {
-						const url = new URL(document.baseURI + 'part-info.html');
+						const url = new URL(document.baseURI + 'info.html');
+
 						url.searchParams.set('frame', frame);
 						main.querySelector('iframe').src = url.toString();
 
 						const link = aside.querySelector(`a[href*="frame=${frame}"]`);
 						link.classList.add('is-active');
 					}
-
-
 				}
 
 				const mainOld1 = async function(){
@@ -178,60 +174,64 @@
 			<aside class="column is-one-quarter has-background-white p-4" style="overflow:auto; border-right:1px solid #e8e8e8;">
 				<nav class="menu p-3">
 
-				<p class="menu-label">base</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=base.text">text</a></li>
-					<li><a href="part-index.html?frame=base.jhtm">jhtm</a></li>
-					<li><a href="part-index.html?frame=base.image">image</a></li>
-					<li><a href="part-index.html?frame=base.card">card</a></li>
-					<li><a href="part-index.html?frame=base.section">section</a></li>
-				</ul>
+					<p class="menu-label">base</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=base.text">text</a></li>
+						<li><a href="index.html?frame=base.jhtm">jhtm</a></li>
+						<li><a href="index.html?frame=base.image">image</a></li>
+						<li><a href="index.html?frame=base.anchor">anchor</a></li>
+						<li><a href="index.html?frame=base.card">card</a></li>
+						<li><a href="index.html?frame=base.section">section</a></li>
+					</ul>
 
-				<p class="menu-label mt-5">block</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=block.unit">unit</a></li>
-					<li><a href="part-index.html?frame=block.content">content</a></li>
-					<li><a href="part-index.html?frame=block.action">action</a></li>
-					<li><a href="part-index.html?frame=block.brand">brand</a></li>
-				</ul>
+					<p class="menu-label mt-5">block</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=block.unit">unit</a></li>
+						<li><a href="index.html?frame=block.content">content</a></li>
+						<li><a href="index.html?frame=block.action">action</a></li>
+						<li><a href="index.html?frame=block.brand">brand</a></li>
+					</ul>
 
-				<p class="menu-label mt-5">cluster</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=cluster.list">list</a></li>
-					<li><a href="part-index.html?frame=cluster.stack">stack</a></li>
-					<li><a href="part-index.html?frame=cluster.grid">grid</a></li>
-					<li><a href="part-index.html?frame=cluster.flex">flex</a></li>
-				</ul>
+					<p class="menu-label mt-5">cluster</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=cluster.list">list</a></li>
+						<li><a href="index.html?frame=cluster.stack">stack</a></li>
+						<li><a href="index.html?frame=cluster.grid">grid</a></li>
+						<li><a href="index.html?frame=cluster.flex">flex</a></li>
+					</ul>
 
-				<p class="menu-label mt-5">card</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=card.action">action</a></li>
-					<li><a href="part-index.html?frame=card.highlight">highlight</a></li>
-					<li><a href="part-index.html?frame=card.post">post</a></li>
-					<li><a href="part-index.html?frame=card.profile">profile</a></li>
-					<li><a href="part-index.html?frame=card.quote">quote</a></li>
-					<li><a href="part-index.html?frame=card.score">score</a></li>
-				</ul>
+					<p class="menu-label mt-5">card</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=card.action">action</a></li>
+						<li><a href="index.html?frame=card.highlight">highlight</a></li>
+						<li><a href="index.html?frame=card.post">post</a></li>
+						<li><a href="index.html?frame=card.profile">profile</a></li>
+						<li><a href="index.html?frame=card.quote">quote</a></li>
+						<li><a href="index.html?frame=card.score">score</a></li>
+					</ul>
 
-				<p class="menu-label mt-5">nav</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=nav.breadcrump">breadcrumb</a></li>
-					<li><a href="part-index.html?frame=nav.menu">menu</a></li>
-					<li><a href="part-index.html?frame=nav.toc">toc</a></li>
-				</ul>
+					<p class="menu-label mt-5">nav</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=nav.breadcrump">breadcrumb</a></li>
+						<li><a href="index.html?frame=nav.menu">menu</a></li>
+						<li><a href="index.html?frame=nav.toc">toc</a></li>
+					</ul>
 
-				<p class="menu-label mt-5">section</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=section.hero">hero</a></li>
-					<li><a href="part-index.html?frame=section.content">content</a></li>
-					<li><a href="part-index.html?frame=section.content-cluster">cluster</a></li>
-				</ul>
+					<p class="menu-label mt-5">section</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=section.header">header</a></li>
+						<li><a href="index.html?frame=section.title">title</a></li>
+						<li><a href="index.html?frame=section.action">action</a></li>
+						<li><a href="index.html?frame=section.content">content</a></li>
+						<li><a href="index.html?frame=section.content-cluster">content-cluster</a></li>
+					</ul>
 
-				<p class="menu-label mt-5">layout</p>
-				<ul class="menu-list">
-					<li><a href="part-index.html?frame=layout.1-column">1-column</a></li>
-					<li><a href="part-index.html?frame=layout.3-columns">3-columns</a></li>
-				</ul>
+					<p class="menu-label mt-5">layout</p>
+					<ul class="menu-list">
+						<li><a href="index.html?frame=layout.1-column">1-column</a></li>
+						<li><a href="index.html?frame=layout.3-columns">3-columns</a></li>
+						<li><a href="index.html?frame=layout.3-columns-sidestage">3-columns-sidestage</a></li>
+					</ul>
 
 				</nav>
 			</aside>
