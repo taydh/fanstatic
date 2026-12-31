@@ -1,12 +1,12 @@
 <script>
 	return function(roof, data, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		if (model.$attr) model.$attr.href = null; // invalidate href in attribute, see next comment below
 
-		fanstatic.insertHtml(roof, fanstatic.renderJhtm(
+		fanstatic.applyHtml(roof, fanstatic.renderJhtm(
 			fanstatic.design.tag('a', model.$attr)
 		));
 		

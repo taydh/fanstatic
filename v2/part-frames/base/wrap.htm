@@ -1,0 +1,32 @@
+<script>
+	return async function(roof, data, url) {
+		const model = Object.assign({}, data, {
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
+		});
+
+		fanstatic.applyHtml(roof, fanstatic.renderJhtm(
+			fanstatic.design.tag(model.$tag || 'div', Object.assign(model.$attr || {}, {
+				data: {'pt-role': 'wrap'}
+			}))
+		));
+
+		const baseElement = roof.children[0];
+
+		baseElement.dataset.ptFrame = model.$frame;
+
+		if (model.$id) baseElement.id = model.$id;
+		if (model.$scope) baseElement.dataset.ptScope = model.$scope;
+
+		const partController = new fanstatic.PartController(baseElement);
+
+		partController.itemControllers = [];
+
+		if (model.items) {
+			model.items.forEach(async item => {
+				partController.itemControllers = await fanstatic.appendContent(partController.root, item);
+			});
+		}
+
+		this.controller = partController;
+	}
+</script>

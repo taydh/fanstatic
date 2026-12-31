@@ -15,7 +15,7 @@
 
 	return async function(roof, data = {}, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url),
+			$frame: data.$frame || fanstatic.resolvePartFrame(url),
 			$wrapped: !!data.$wrapped, // default no wrap
 		});
 

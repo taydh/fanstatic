@@ -3,16 +3,18 @@
 
 	return async function (roof, data = {}, url) {
 		// A.
-
-		const model = Object.assign({}, data);
-
-		model.id = model.$id || model.id || null;
-		model.frame = model.frame || fanstatic.resolveFrame(url);
+		const model = Object.assign({
+			items: [],
+			separator: '>',
+		}, data, {
+			$frame: data.$frame || fanstatic.resolvePartFrame(url),
+		});
 
 		// B.
 		{
 			const html = fanstatic.renderJhtm(
 				design.tag('nav',
+					Object.assign(model.$attr || {}),
 					model.items.map((item, i, arr) => {
 						const link = [
 							item.url
@@ -21,7 +23,7 @@
 							, "\n"
 						];
 
-						if (i < arr.length - 1) {
+						if (i < (model.excludeLastSeparator ? arr.length - 1 : arr.length)) {
 							link.push(design.tag('span', {data: {pt: 'separator' }}), "\n");
 						}
 
@@ -32,7 +34,7 @@
 
 			// console.log(html)
 
-			fanstatic.insertHtml(roof, html);
+			fanstatic.applyHtml(roof, html);
 		}
 
 		// C.
@@ -41,10 +43,10 @@
 		
 		root.dataset.ptFrame = model.frame;
 
-		if (model.id) root.id = model.id;
-		if (model.scope) root.dataset.ptScope = model.scope;
+		if (model.$id) root.id = model.$id;
+		if (model.$scope) root.dataset.ptScope = model.$scope;
 
-		const controller = new fanstatic.PartController(root, model.scope, model.frame);
+		const controller = new fanstatic.PartController(root);
 
 		controller.selectAll('separator').forEach((elem, i) => {	
 			if (model.separatorHtml) elem.innerHTML = model.separatorHtml;

@@ -5,7 +5,7 @@
 		const model = Object.assign({}, data);
 
 		model.id = model.$id || model.id || null;
-		model.frame = model.frame || fanstatic.resolveFrame(url);
+		model.frame = model.frame || fanstatic.resolvePartFrame(url);
 		model.scope = model.scope || model.innerScope;
 
 		const currentPage = model.currentPage || 1;
@@ -20,7 +20,7 @@
 				design.tag('a', {data: {pt: 'paging_link'}, class: 'button'}, (currentRange * totalRange) + i));
 		}
 
-		fanstatic.insertHtml(roof, fanstatic.renderJhtm(
+		fanstatic.applyHtml(roof, fanstatic.renderJhtm(
 			design.tag('nav', [
 				design.list({data: {pt: 'paging_list'}, style: {display: 'flex'}}, {data: {pt: 'paging_item'}},
 					{

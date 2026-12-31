@@ -3,14 +3,14 @@
 
 	return async function (roof, data = {}, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		const itemControllers = [];
 
 		roof.innerHTML = fanstatic.renderJhtm(design.stack(
 			Object.assign(model.$attr || {}, { $tag: model.$tag || 'ul', data: {'pt-role': 'axis'}}),
-			Object.assign(model.itemAttr || {}, { $tag: model.$itemTag || 'li' }),
+			Object.assign(model.$itemAttr || {}, { $tag: model.$itemTag || 'li' }),
 			model.items ? model.items.map(item => design.placeholder()) : [],
 		));
 
@@ -29,7 +29,9 @@
 				placeholders[i].parentElement.dataset.pt = 'item';
 				placeholders[i].parentElement.removeAttribute('data-ds');
 
-				itemControllers.push(await fanstatic.applyContent(placeholders[i], model.items[i], model.innerScope, 'replace'));
+				if (fanstatic.instanceOfPart(model.items[i])) model.items[i].setScope(model.$innerScope);
+
+				itemControllers.push(await fanstatic.replaceContent(placeholders[i], model.items[i]));
 			}
 		}
 

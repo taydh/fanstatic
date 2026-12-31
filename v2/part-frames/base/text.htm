@@ -2,7 +2,7 @@
 	return async function (roof, data = {}, url) {
 		roof.textContent = data;
 
-		const frame = fanstatic.resolveFrame(url);
+		const frame = fanstatic.resolvePartFrame(url);
 		
 		this.controller = new fanstatic.PartController(null, null, frame);
 	};

@@ -5,7 +5,7 @@
 		// A.
 
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		model.featureImageSrc = model.featureImageSrc || '';
@@ -41,7 +41,7 @@
 				cap: (model.featureImageSrc ? new fanstatic.Part('base.image', {data: {pt: 'featureImage'}}) : false),
 				head: [
 					design.tag(model.$categoryTag || 'div', { data:{'pt':'category'} }),
-					design.tag(model.$titleTag || 'h3', { data:{'pt':'title'} }, design.tag(model.$titleLink ? 'a' : 'span')),
+					design.tag(model.$titleTag || 'div', { data:{'pt':'title'} }, design.tag(model.$titleLink ? 'a' : 'span')),
 					design.tag(model.$dateTag || 'div', { data:{'pt':'date'} }),
 					design.tag(model.$authorTag || 'div', { data:{'pt':'author'} }), 
 				],

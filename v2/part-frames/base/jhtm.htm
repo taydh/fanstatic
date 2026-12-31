@@ -2,7 +2,7 @@
 	return async function (roof, data = {}, url) {
 		roof.innerHTML = fanstatic.renderJhtm(data);
 
-		const frame = fanstatic.resolveFrame(url);
+		const frame = fanstatic.resolvePartFrame(url);
 
 		this.controller = Object.assign(new fanstatic.PartController(null, null, frame), {
 			elements: roof.children,

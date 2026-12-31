@@ -5,7 +5,7 @@
 		// A. SET UP MODEL
 
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		model.iconImageSrc = data.iconImageSrc || '';
@@ -38,8 +38,8 @@
 					})
 					: false,
 				head: [
-					design.tag(model.$scoreTag || 'div', {data: {pt: 'score'}}),	
-					design.tag(model.$subjectTag || 'div', {data: {pt: 'subject'}}), 
+					design.tag(model.$subjectTag || 'div', {data: {pt: 'subject'}}), 	
+					design.tag(model.$scoreTag || 'div', {data: {pt: 'score'}}),
 				],
 				body: [
 					design.tag(model.$noteTag || 'div', {data: {pt: 'note'}})
@@ -65,8 +65,10 @@
 
 		// apply template contents and assign result as controller properties
 
+		if (fanstatic.instanceOfPart(model.note)) model.note.setScope(model.$innerScope);
+
 		blockController.noteController = 
-			await fanstatic.applyContent(blockController.select('note'), model.note, model.$innerScope);
+			await fanstatic.appendContent(blockController.select('note'), model.note, model.$innerScope);
 
 		// remove attributes and propertyes
 		

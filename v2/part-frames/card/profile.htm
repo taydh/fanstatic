@@ -5,7 +5,7 @@
 		// A.
 
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		model.photoImageSrc = model.photoImageSrc || '';
@@ -63,7 +63,7 @@
 
 				cap: model.photoImageSrc ? new fanstatic.Part('base.image', {data: {pt: 'photoImage'}}) : false,
 				head: [
-					design.tag(data.$nameTag || 'h3', {data: {pt: 'name'}}),
+					design.tag(data.$nameTag || 'div', {data: {pt: 'name'}}),
 					design.tag(data.$titleTag || 'div', {data: {pt: 'title'}}),
 					design.tag(data.$companyTag || 'div', {data: {pt: 'company'}}),
 				],

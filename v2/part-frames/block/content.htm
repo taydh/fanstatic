@@ -11,27 +11,60 @@
 
 	return async function (roof, data = {}, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
-		model.head = model.category || model.title || model.subtitle || model.caption;
-		model.body = model.body || true;
+		model.head = model.topic || model.title || model.subtitle || model.tagline;
+		model.body = model.messages ? design.div({data: {'pt-role': 'axis'}}, model.messages.map(() => design.div({data: {pt: 'message'}}))) : (model.body || true);
+		model.foot = model.actions ? design.div({data: {'pt-role': 'axis'}}, model.actions.map(() => design.div({data: {pt: 'action'}}))) : model.foot;
 
-		const unitController = await fanstatic.appendPart(roof, 'block.unit', model);
+		const unitController = await fanstatic.appendPart(roof, 'block.unit', model);		
 
 		delete unitController.headController;
 
 		if (model.head) { 
-			fanstatic.insertHtml(unitController.head, fanstatic.renderJhtm([
+			fanstatic.applyHtml(unitController.head, fanstatic.renderJhtm([
 				design.tag((model.$topicTag || 'div'), {'data-pt':'topic'}),
-				design.tag((model.$titleTag || 'div'), {'data-pt':'title'}),
-				design.tag((model.$subtitleTag || 'div'), {'data-pt':'subtitle'}),
-				design.tag((model.$taglineTag || 'div'), {'data-pt':'tagline'}),
+				design.tag((model.$titleTag || model.$hgroup ? 'h2' : 'div'), {'data-pt':'title'}),
+				design.tag((model.$taglineTag || model.$hgroup ? 'p' : 'div'), {'data-pt':'tagline'}),
+				design.tag((model.$subtitleTag || model.$hgroup ? 'p' : 'div'), {'data-pt':'subtitle'}),
+				design.tag((model.$summaryTag || 'div'), {'data-pt':'summary'}),
 			]));
 
-			['topic', 'title', 'subtitle', 'tagline'].forEach(prop => {
+			['topic', 'title', 'tagline', 'subtitle', 'summary'].forEach(prop => {
 				unitController.select(prop).textContent = model[prop];
 			});
+
+			if (model.$hgroup) {
+				const hgroup = document.createElement('hgroup');
+				unitController.select('topic').after(hgroup);
+				
+				hgroup.append(...['title', 'tagline', 'subtitle'].map(prop => unitController.select(prop)));
+			}
+		}
+
+		if (model.messages) {
+			const messageElems = unitController.selectAll('message');
+
+			unitController.messageControllers = [];
+
+			for (let i=0; i<model.messages.length; i++) {
+				if (fanstatic.instanceOfPart(model.messages[i])) model.messages[i].setScope(model.$innerScope);
+
+				unitController.messageControllers.push(await fanstatic.applyContent(messageElems[i], model.messages[i]));
+			}
+		}
+
+		if (model.actions) {
+			const actionElems = unitController.selectAll('action');
+
+			unitController.actionControllers = [];
+			
+			for (let i=0; i<model.actions.length; i++) {
+				if (fanstatic.instanceOfPart(model.actions[i])) model.actions[i].setScope(model.$innerScope);
+
+				unitController.actionControllers.push(await fanstatic.applyContent(actionElems[i], model.actions[i]));
+			}
 		}
 		
 		this.controller = unitController;

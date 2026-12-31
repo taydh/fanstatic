@@ -5,7 +5,7 @@
 		// A. SET UP MODEL
 
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		model.photoImageSrc = data.photoImageSrc || '';
@@ -14,7 +14,7 @@
 		model.position = data.position || true;
 		model.quote = data.quote || true;
 		model.disabled = data.disabled || false;
-		
+
 		// B. SET UP FRAME
 
 		const baseController = await fanstatic.appendPart(roof, 'base.card', {
@@ -58,7 +58,10 @@
 		});
 
 		blockController.quote = blockController.select('quote');
-		blockController.quoteController = await fanstatic.applyContent(blockController.quote, model.quote, model.$innerScope);
+
+		if (fanstatic.instanceOfPart(model.quote)) model.quote.setScope(model.$innerScope);
+
+		blockController.quoteController = await fanstatic.appendContent(blockController.quote, model.quote);
 
 		delete blockController.headController;
 		delete blockController.bodyController;

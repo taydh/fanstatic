@@ -1,10 +1,10 @@
 <script>
 	return async function(roof, data, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
-		fanstatic.insertHtml(roof, fanstatic.renderJhtm(
+		fanstatic.applyHtml(roof, fanstatic.renderJhtm(
 			fanstatic.design.tag(model.$tag || 'section', model.$attr,
 				model.content 
 					? fanstatic.design.tag(model.$contentTag || 'div', {data: {pt: 'content'}})
@@ -21,8 +21,10 @@
 		const partController = new fanstatic.PartController(baseElement);
 
 		if (model.content) {
+			if (fanstatic.instanceOfPart(model.content)) model.content.setScope(model.$innerScope);
+
 			partController.content = baseElement.children[0];
-			partController.contentController = await fanstatic.applyContent(partController.content, model.content, model.$innerScope);
+			partController.contentController = await fanstatic.appendContent(partController.content, model.content);
 
 			// if (partController.contentController) {
 			// 	partController.content.dataset.pt = 'content';

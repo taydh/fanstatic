@@ -3,7 +3,7 @@
 
 	return async function (roof, data, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		const baseController = await fanstatic.appendPart(roof, 'base.section', {
@@ -15,7 +15,7 @@
 			content: true,
 		});
 
-		fanstatic.insertHtml(baseController.content, fanstatic.renderJhtm([
+		fanstatic.applyHtml(baseController.content, fanstatic.renderJhtm([
 			design.div({data: {pt: 'brand'}}),
 			design.div({data: {pt: 'navigation'}}),
 			design.div({data: {pt: 'actions'}}),

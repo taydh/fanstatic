@@ -1,12 +1,12 @@
 <script>
 	return function(roof, data, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		if (model.$attr) model.$attr.src = null; // invalidate src in attribute, see next comment below
 
-		fanstatic.insertHtml(roof, fanstatic.renderJhtm(
+		fanstatic.applyHtml(roof, fanstatic.renderJhtm(
 			fanstatic.design.tag('img', model.$attr)
 		));
 		

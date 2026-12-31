@@ -11,7 +11,7 @@
 		// A. SETUP MODEL
 
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url),
+			$frame: data.$frame || fanstatic.resolvePartFrame(url),
 			$wrapped: !!data.$wrapped, // default no wrap
 		});
 
@@ -44,12 +44,18 @@
 
 		let headerProm, mainProm, footerProm;
 
-		if (model.header)
-			headerProm = fanstatic.applyContent(controller.header, model.header, model.innerScope);
-		if (model.main)
-			mainProm = fanstatic.applyContent(controller.main, model.main, model.innerScope);
-		if (model.footer)
-			footerProm = fanstatic.applyContent(controller.footer, model.footer, model.innerScope);
+		if (model.header) {
+			if (fanstatic.instanceOfPart(model.header)) model.header.setScope(model.$innerscope);
+			headerProm = fanstatic.applyContent(controller.header, model.header);
+		}
+		if (model.main) {
+			if (fanstatic.instanceOfPart(model.main)) model.main.setScope(model.$innerscope);
+			mainProm = fanstatic.applyContent(controller.main, model.main);
+		}
+		if (model.footer) {
+			if (fanstatic.instanceOfPart(model.footer)) model.footer.setScope(model.$innerscope);
+			footerProm = fanstatic.applyContent(controller.footer, model.footer);
+		}
 			
 		const resolves = await Promise.all([headerProm, mainProm, footerProm]);
 

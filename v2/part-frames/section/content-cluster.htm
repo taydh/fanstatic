@@ -3,17 +3,18 @@
 
 	return async function (roof, data, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		const itemControllers = [];
 
 		const baseController = await fanstatic.appendPart(roof, 'section.content', model);
 
-		const clusterController = await fanstatic.insertPart(baseController.body, model.clusterFrame || 'cluster.stack', {
+		const clusterController = await fanstatic.appendPart(baseController.body, model.clusterFrame || 'cluster.stack', {
 			$scope: model.$scope,
 			$tag: model.$listTag,
 			$itemTag: model.$itemTag,
+			$itemAttr: model.$itemAttr,
 			$attr: {
 				data: {pt: 'cluster'}
 			},

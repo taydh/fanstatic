@@ -5,7 +5,7 @@
 		// A.
 
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		model.backgroundImageSrc = model.backgroundImageSrc || '';
@@ -31,8 +31,10 @@
 
 		// C.
 		
+		if (fanstatic.instanceOfPart(model.cover)) model.cover.setScope(model.$innerScope);
+
 		baseController.cover = baseController.select('cover');
-		baseController.coverController = await fanstatic.applyContent(baseController.cover, model.cover, model.$innerScope);
+		baseController.coverController = await fanstatic.appendContent(baseController.cover, model.cover);
 
 		// D. 
 

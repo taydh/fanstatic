@@ -3,19 +3,31 @@
 
 	return async function (roof, data = {}, url) {
 		const model = Object.assign({}, data, {
-			$frame: data.$frame || fanstatic.resolveFrame(url)
+			$frame: data.$frame || fanstatic.resolvePartFrame(url)
 		});
 
 		roof.innerHTML = fanstatic.renderJhtm([
 			design.unit(Object.assign(model.$attr || {}, {
 				$tag: model.$tag,
-				$capTag: model.$capTag,
-				$headTag: model.$headTag,
-				$bodyTag: model.$bodyTag,
-				$footTag: model.$footTag,
-				$wrapTag: model.$wrapTag,
+				// $capTag: model.$capTag,
+				// $capAttr: model.$capAttr,
+				// $headTag: model.$headTag,
+				// $headAttr: model.$headAttr,
+				// $bodyTag: model.$bodyTag,
+				// $bodyAttr: model.$bodyAttr,
+				// $footTag: model.$footTag,
+				// $footAttr: model.$footAttr,
 			}), {
-				mode: model.mode,
+				$mode: model.$mode,
+				$capTag: model.$capTag,
+				$capAttr: model.$capAttr,
+				$headTag: model.$headTag,
+				$headAttr: model.$headAttr,
+				$bodyTag: model.$bodyTag,
+				$bodyAttr: model.$bodyAttr,
+				$footTag: model.$footTag,
+				$footAttr: model.$footAttr,
+
 				cap: !!model.cap,
 				head: !!model.head,
 				body: !!model.body,
@@ -36,24 +48,36 @@
 		if (model.cap) {
 			const target = capElem = root.querySelector('[data-ds=cap]')
 			target.dataset.pt = 'cap';
+			
+			if (fanstatic.instanceOfPart(model.cap)) model.cap.setScope(model.$innerScope);
+
 			capProm = fanstatic.applyContent(target, model.cap, model.$innerScope);
 		}
 		
 		if (model.head) {
 			const target = headElem = root.querySelector('[data-ds=head]');
 			target.dataset.pt = 'head';
-			headProm = fanstatic.applyContent(target, model.head, model.$innerScope);
+
+			if (fanstatic.instanceOfPart(model.head)) model.head.setScope(model.$innerScope);
+
+			headProm = fanstatic.applyContent(target, model.head);
 		}
 
 		if (model.body) {
 			const target = bodyElem = root.querySelector('[data-ds=body]');
 			target.dataset.pt = 'body';
-			bodyProm = fanstatic.applyContent(target, model.body, model.$innerScope);
+			
+			if (fanstatic.instanceOfPart(model.body)) model.body.setScope(model.$innerScope);
+
+			bodyProm = fanstatic.applyContent(target, model.body);
 		}
 
 		if (model.foot) {
 			const target = footElem = root.querySelector('[data-ds=foot]')
 			target.dataset.pt = 'foot';
+			
+			if (fanstatic.instanceOfPart(model.foot)) model.foot.setScope(model.$innerScope);
+
 			footProm = fanstatic.applyContent(target, model.foot, model.$innerScope);
 		}
 
@@ -64,7 +88,11 @@
 		const controller = new fanstatic.PartController(root);
 
 		if (model.$wrapTag) {
-			const wrapElem = document.createElement('div');
+			const template = document.createElement('template');
+			
+			template.innerHTML = fanstatic.renderJhtm(fanstatic.design.tag(model.$wrapTag, model.$wrapAttr || {}));
+
+			const wrapElem = template.content.cloneNode(true).firstElementChild;
 
 			wrapElem.dataset.ptRole = "wrap";
 			wrapElem.replaceChildren(...root.children);
@@ -78,6 +106,7 @@
 			if (model.$linkLabel) linkElem.setAttribute('aria-labbeledby', model.$linkLabel)
 			linkElem.href = model.$linkHref;
 			
+			linkElem.append(...root.children);
 			root.appendChild(linkElem);
 		}
 

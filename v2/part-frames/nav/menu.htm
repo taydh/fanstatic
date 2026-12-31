@@ -2,19 +2,20 @@
 	const design = fanstatic.design;
 
 	return async function(roof, data, url) {
-		const model = Object.assign({}, data);
+		// A. SETUP MODEL
 
-		model.id = model.$id || model.id || null;
-		model.frame = model.frame || fanstatic.resolveFrame(url);
+		const model = Object.assign({
+			items: [],
+		}, data, {
+			$frame: data.$frame || fanstatic.resolvePartFrame(url),
+		});
 
-		fanstatic.insertHtml(roof, fanstatic.renderJhtm(
+		fanstatic.applyHtml(roof, fanstatic.renderJhtm(
 			design.tag('nav', [
 				design.list({ 'data-pt': 'navList' }, { 'data-pt': 'navItem' },
 				{
 					items: model.items.filter(item => !!item).map(item => {
-						return  item.url
-							? design.element('a', { 'data-pt': 'navLink' })
-							: design.element('span', { 'data-pt': 'navLink' })
+						return design.element('a', { href:'#', 'data-pt': 'navLink' })
 					}),
 				})
 			])
@@ -22,12 +23,12 @@
 
 		const root = roof.children[0];
 		
-		root.dataset.ptFrame = model.frame;
+		root.dataset.ptFrame = model.$frame;
 
-		if (model.id) root.id = model.id;
-		if (model.scope) root.dataset.ptScope = model.scope;
+		if (model.$id) root.id = model.$id;
+		if (model.$scope) root.dataset.ptScope = model.$scope;
 
-		const controller = new fanstatic.PartController(root, model.scope, model.frame);
+		const controller = new fanstatic.PartController(root);
 
 		controller.navList = controller.select('navList');
 		controller.navItems = controller.selectAll('navItem');
@@ -37,11 +38,11 @@
 			const modelItem = model.items[i];
 			const navLink = navItem.querySelector('[data-pt=navLink]');
 
-			if (navLink.tagName == 'A') {
+			if (modelItem.url) {
 				navLink.href = modelItem.url;
 			}
 
-			await fanstatic.insertPart(navLink, 'base.text', modelItem.label) 
+			await fanstatic.applyPart(navLink, 'base.text', modelItem.label) 
 		}
 
 		Array.from(controller.root.querySelectorAll('[data-ds]')).forEach(elem => elem.removeAttribute('data-ds'));
