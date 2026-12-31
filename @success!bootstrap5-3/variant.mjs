@@ -30,8 +30,7 @@ export async function setupPreviewModal (webframeModalArea) {
 	const instantBaseUrl = site.env.design_base_url;
 	const designMap = await site.designMap;
 
-	// can stay asynchronous without await
-
+	// render asynchronously
 	fanstatic.applyTemplate(webframeModalArea, site.baseUrl.variant + '/templates/modal.htm', {
 		data: {
 			fullscreen: true,

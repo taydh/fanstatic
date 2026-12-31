@@ -6,7 +6,9 @@
 
 <script>
 	return {
-		onload: async function(roof, data) {
+		// render onplace instead of onload
+		onplace: async function(nodes, data) {
+			const roof = nodes[0].parentElement;
 			const pageBox = roof.querySelector('#page')
 			const isHomepage = fanstatic.withoutTrailingSlash(window.location.href) == fanstatic.settings.base_url || window.location.href == fanstatic.settings.base_url + '/index.html';
 
